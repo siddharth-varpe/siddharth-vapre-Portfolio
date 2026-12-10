@@ -8,7 +8,7 @@ export const DEFAULT_ABOUT_SECTION: AboutSectionConfig = {
   titleAccent: "Real Impact.",
   description:
     "I'm Siddharth Varpe, an undergraduate engineer passionate about building practical and scalable web applications, working with modern technologies and AI tools to solve real-world problems. I enjoy turning ideas into useful products through clean code, good design, and continuous learning.",
-  portraitAsset: "/images/about/siddharth-about-hero.jpg",
+  portraitAsset: "/images/siddharth-portrait-hero-v2.png",
   contextBadge: {
     enabled: true,
     label: "Currently Learning",

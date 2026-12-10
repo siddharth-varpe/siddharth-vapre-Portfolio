@@ -19,7 +19,7 @@ export function Badge({
     neutral:
       "bg-surface-muted text-foreground-secondary border-border hover:bg-surface-subtle",
     accent:
-      "bg-accent/10 text-accent border-accent/20 hover:bg-accent/20",
+      "bg-surface text-accent border-border hover:bg-surface-muted",
     outline:
       "bg-transparent text-foreground-muted border-border hover:text-foreground",
     success:

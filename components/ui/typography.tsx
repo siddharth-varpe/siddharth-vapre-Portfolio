@@ -41,7 +41,7 @@ export function PageTitle({
   return (
     <Comp
       className={cn(
-        "text-3xl font-semibold tracking-tight text-foreground sm:text-4xl",
+        "text-3xl font-bold tracking-tight text-foreground sm:text-4xl",
         className
       )}
       {...props}
@@ -64,7 +64,7 @@ export function SectionTitle({
   return (
     <Comp
       className={cn(
-        "text-2xl font-semibold tracking-tight text-foreground sm:text-3xl",
+        "text-2xl font-bold tracking-tight text-foreground sm:text-3xl",
         className
       )}
       {...props}
@@ -87,7 +87,7 @@ export function ItemTitle({
   return (
     <Comp
       className={cn(
-        "text-lg font-medium tracking-tight text-foreground sm:text-xl",
+        "text-lg font-normal tracking-tight text-foreground sm:text-xl",
         className
       )}
       {...props}
@@ -110,7 +110,7 @@ export function BodyText({
   return (
     <Comp
       className={cn(
-        "text-base leading-relaxed text-foreground-secondary",
+        "text-base font-normal leading-relaxed text-foreground-secondary",
         className
       )}
       {...props}
@@ -133,7 +133,7 @@ export function Subtext({
   return (
     <Comp
       className={cn(
-        "text-sm leading-normal text-foreground-muted",
+        "text-sm font-thin leading-normal text-foreground-muted",
         className
       )}
       {...props}
@@ -156,7 +156,7 @@ export function TechnicalLabel({
   return (
     <Comp
       className={cn(
-        "font-mono text-xs font-medium uppercase tracking-widest text-accent",
+        "font-sans text-xs font-normal uppercase tracking-widest text-accent",
         className
       )}
       {...props}
@@ -179,7 +179,7 @@ export function MonoText({
   return (
     <Comp
       className={cn(
-        "font-mono text-xs text-foreground-muted sm:text-sm",
+        "font-sans text-xs font-normal text-foreground-muted sm:text-sm",
         className
       )}
       {...props}

@@ -20,8 +20,8 @@ export default function Icon() {
           alignItems: "center",
           justifyContent: "center",
           color: "#38bdf8",
-          fontWeight: 800,
-          fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+          fontWeight: 700,
+          fontFamily: "'Helvetica Neue', Arial, sans-serif",
           borderRadius: "6px",
           border: "1px solid #1e293b",
         }}

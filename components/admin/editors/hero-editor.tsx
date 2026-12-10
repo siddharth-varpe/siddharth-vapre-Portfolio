@@ -242,7 +242,7 @@ export function HeroEditor({ initialData }: HeroEditorProps) {
           {/* Control A: Enable Overlay Toggle */}
           <div className="flex items-center gap-3">
             <span className="text-xs font-mono text-zinc-300">
-              Overlay: <strong className={overlay.enabled ? "text-emerald-400" : "text-zinc-500"}>{overlay.enabled ? "ON" : "OFF"}</strong>
+              Overlay: <strong className={overlay.enabled ? "text-blue-400" : "text-zinc-500"}>{overlay.enabled ? "ON" : "OFF"}</strong>
             </span>
             <button
               type="button"
@@ -415,8 +415,8 @@ export function HeroEditor({ initialData }: HeroEditorProps) {
                 sizes="400px"
               />
 
-              {/* Soft ambient depth preview overlays */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20 pointer-events-none" />
+              {/* Solid dim overlay */}
+              <div className="absolute inset-0 bg-black/25 pointer-events-none" />
 
               {/* Live Overlay Layer */}
               {overlay.enabled ? (

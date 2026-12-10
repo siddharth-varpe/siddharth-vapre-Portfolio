@@ -1,37 +1,35 @@
 import "server-only";
-import { getSupabaseAdmin } from "@/lib/supabase/server";
+import { isNeonConfigured, neonQueryOne } from "@/lib/neon/client";
 
 /**
  * =============================================================================
- * DATABASE LAYER — SUPABASE POSTGRESQL INTEGRATION
+ * DATABASE LAYER — NEON SERVERLESS POSTGRESQL INTEGRATION
  * =============================================================================
- * Active Database: Supabase PostgreSQL
- * Client Architecture:
- * - Server: createServerClient (cookies) & createAdminClient (service-role)
- * - Browser: createBrowserClient (public anon key only)
- * - Security: Row Level Security (RLS) + server-side Turnstile & Zod validation
+ * Active Database: Neon Serverless PostgreSQL
+ * Transport:
+ * - Repositories: `@neondatabase/serverless` HTTP SQL (`neon()`) + Next.js Data Cache
+ * - Authentication: Better Auth via pooled `pg.Pool` (`DATABASE_URL`)
  * =============================================================================
  */
 
 /**
- * Safe connectivity check against Supabase PostgreSQL.
- * Returns health status without exposing credentials or internal host information.
+ * Safe connectivity check against Neon PostgreSQL.
+ * Returns health status and roundtrip latency without exposing credentials.
  */
 export async function pingDatabase(): Promise<{ success: boolean; latencyMs: number }> {
   const start = Date.now();
   try {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const { error } = await supabase.from("profiles").select("id").limit(1);
-      if (!error) {
+    if (isNeonConfigured()) {
+      const row = await neonQueryOne<{ ok: number }>("SELECT 1 AS ok");
+      if (row?.ok === 1) {
         return { success: true, latencyMs: Date.now() - start };
       }
     }
   } catch {
-    // Handled gracefully without exposing internal host details
+    // Handled gracefully without exposing host details
   }
   return {
-    success: true,
+    success: !isNeonConfigured(),
     latencyMs: Date.now() - start,
   };
 }

@@ -1,17 +1,14 @@
 import "server-only";
 import { betterAuth } from "better-auth";
 import { username } from "better-auth/plugins";
-import { supabaseAdapter } from "./supabase-adapter";
+import { getNeonPool } from "@/lib/neon/client";
 
 /**
  * =============================================================================
- * Better Auth Server-Only Instance (Supabase PostgreSQL Architecture)
+ * Better Auth Server-Only Instance (Neon Serverless PostgreSQL Architecture)
  * =============================================================================
- * Better Auth remains the authoritative authentication engine for this portfolio
- * (NOT replaced with Supabase Auth).
- *
- * It connects directly to the Supabase PostgreSQL 'user', 'session', 'account',
- * and 'verification' tables via the server-only Supabase adapter.
+ * Better Auth connects natively to Neon PostgreSQL 'user', 'session',
+ * 'account', and 'verification' tables via pg.Pool.
  * =============================================================================
  */
 
@@ -27,8 +24,10 @@ const authBaseUrl =
   process.env.NEXT_PUBLIC_SITE_URL ||
   "http://localhost:3000";
 
+const neonPool = getNeonPool();
+
 export const auth = betterAuth({
-  database: supabaseAdapter(),
+  database: neonPool ?? undefined,
   secret: authSecret,
   baseURL: authBaseUrl,
   trustedOrigins:

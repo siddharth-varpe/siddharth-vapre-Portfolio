@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useSafeReducedMotion } from "./motion-wrapper";
 
 interface PageTransitionProps {
   children: React.ReactNode;
@@ -13,7 +14,7 @@ interface PageTransitionProps {
  * Provides subtle opacity and translate entrance without artificial delays or blocking navigation.
  */
 export function PageTransition({ children, className = "" }: PageTransitionProps) {
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useSafeReducedMotion();
 
   if (shouldReduceMotion) {
     return <div className={className}>{children}</div>;

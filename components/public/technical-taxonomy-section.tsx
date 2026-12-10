@@ -1,8 +1,8 @@
 import * as React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Code, Terminal, Cpu, Layers, Database } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Reveal, ScrollFloat, StaggerGroup, StaggerItem } from "@/components/motion";
 import type { TechnicalTaxonomyConfig } from "@/types/models";
 
 interface TechnicalTaxonomySectionProps {
@@ -11,110 +11,12 @@ interface TechnicalTaxonomySectionProps {
 }
 
 /**
- * Returns pastel squircle styling for each skill icon container
- * strictly reproducing the visual reference's delicate brand-tinted surfaces.
- */
-function getSkillSquircleStyle(iconName: string) {
-  const norm = (iconName || "").toLowerCase();
-
-  // React.js: Light Cyan / Sky
-  if (norm.includes("react")) {
-    return {
-      bg: "bg-[#E6F7FF] dark:bg-cyan-950/40",
-      border: "border-[#BAE7FF] dark:border-cyan-800/40",
-    };
-  }
-  // Next.js: Light Zinc / Neutral
-  if (norm.includes("next")) {
-    return {
-      bg: "bg-[#F4F4F5] dark:bg-zinc-800/60",
-      border: "border-[#E4E4E7] dark:border-zinc-700/50",
-    };
-  }
-  // Node.js: Light Emerald / Green
-  if (norm.includes("node")) {
-    return {
-      bg: "bg-[#EDF9F0] dark:bg-emerald-950/40",
-      border: "border-[#C6F0D1] dark:border-emerald-800/40",
-    };
-  }
-  // Python: Soft Blue
-  if (norm.includes("python")) {
-    return {
-      bg: "bg-[#EFF6FF] dark:bg-blue-950/40",
-      border: "border-[#DBEAFE] dark:border-blue-800/40",
-    };
-  }
-  // PostgreSQL: Soft Slate / Sky
-  if (norm.includes("postgres")) {
-    return {
-      bg: "bg-[#EBF5FB] dark:bg-sky-950/40",
-      border: "border-[#D4E6F1] dark:border-sky-800/40",
-    };
-  }
-  // FastAPI: Soft Mint / Teal
-  if (norm.includes("fastapi")) {
-    return {
-      bg: "bg-[#E6FFFA] dark:bg-teal-950/40",
-      border: "border-[#B2F5EA] dark:border-teal-800/40",
-    };
-  }
-  // WebSockets: Soft Violet / Lavender
-  if (norm.includes("websocket") || norm.includes("socket")) {
-    return {
-      bg: "bg-[#F5F3FF] dark:bg-violet-950/40",
-      border: "border-[#EDE9FE] dark:border-violet-800/40",
-    };
-  }
-  // Git: Soft Peach / Orange
-  if (norm.includes("git")) {
-    return {
-      bg: "bg-[#FFF1EC] dark:bg-orange-950/40",
-      border: "border-[#FED7AA] dark:border-orange-800/40",
-    };
-  }
-  // TypeScript
-  if (norm.includes("typescript") || norm === "ts") {
-    return {
-      bg: "bg-[#EFF6FF] dark:bg-blue-950/40",
-      border: "border-[#DBEAFE] dark:border-blue-800/40",
-    };
-  }
-  // Docker
-  if (norm.includes("docker")) {
-    return {
-      bg: "bg-[#EFF6FF] dark:bg-sky-950/40",
-      border: "border-[#BAE7FF] dark:border-sky-800/40",
-    };
-  }
-  // Redis
-  if (norm.includes("redis")) {
-    return {
-      bg: "bg-[#FFF1F2] dark:bg-rose-950/40",
-      border: "border-[#FECDD3] dark:border-rose-800/40",
-    };
-  }
-  // GraphQL
-  if (norm.includes("graphql")) {
-    return {
-      bg: "bg-[#FDF2F8] dark:bg-pink-950/40",
-      border: "border-[#FBCFE8] dark:border-pink-800/40",
-    };
-  }
-
-  return {
-    bg: "bg-slate-100 dark:bg-slate-800/60",
-    border: "border-slate-200 dark:border-slate-700/50",
-  };
-}
-
-/**
- * Authentic brand icon vector renderer matching the exact visual references.
+ * Brand vector icons for each featured technology card.
  */
 function TaxonomySkillIcon({ icon }: { icon: string }) {
   const norm = (icon || "").toLowerCase();
 
-  // 1. React.js
+  // React.js
   if (norm.includes("react")) {
     return (
       <svg viewBox="-11.5 -10.23174 23 20.46348" className="w-6 h-6" fill="currentColor" aria-hidden="true">
@@ -128,51 +30,41 @@ function TaxonomySkillIcon({ icon }: { icon: string }) {
     );
   }
 
-  // 2. Next.js
+  // Next.js
   if (norm.includes("next")) {
     return (
       <svg viewBox="0 0 180 180" className="w-6 h-6" fill="none" aria-hidden="true">
         <circle cx="90" cy="90" r="90" fill="#000000" />
         <path
           d="M149.508 157.438L69.147 54H54V125.97H66.1136V69.3836L139.999 164.845C143.333 162.614 146.509 160.137 149.508 157.438Z"
-          fill="url(#tax_next_g1)"
+          fill="white"
         />
-        <rect x="115" y="54" width="12" height="72" fill="url(#tax_next_g2)" />
-        <defs>
-          <linearGradient id="tax_next_g1" x1="109" y1="116.5" x2="144.5" y2="160.5" gradientUnits="userSpaceOnUse">
-            <stop stopColor="white" />
-            <stop offset="1" stopColor="white" stopOpacity="0" />
-          </linearGradient>
-          <linearGradient id="tax_next_g2" x1="121" y1="54" x2="120.799" y2="106.875" gradientUnits="userSpaceOnUse">
-            <stop stopColor="white" />
-            <stop offset="1" stopColor="white" stopOpacity="0" />
-          </linearGradient>
-        </defs>
+        <rect x="115" y="54" width="12" height="72" fill="white" />
       </svg>
     );
   }
 
-  // 3. Node.js
+  // Node.js
   if (norm.includes("node")) {
     return (
       <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" aria-hidden="true">
         <path
           d="M12 2L3 7.2V16.8L12 22L21 16.8V7.2L12 2Z"
-          className="fill-emerald-600/20 stroke-emerald-600"
+          className="fill-blue-600/15 stroke-blue-600"
           strokeWidth="1.5"
           strokeLinejoin="round"
         />
         <path
           d="M12 6L7.5 8.6V13.8L12 16.4L16.5 13.8V8.6L12 6Z"
-          className="stroke-emerald-600"
+          className="stroke-blue-600"
           strokeWidth="1.2"
         />
-        <circle cx="12" cy="11.2" r="1.5" className="fill-emerald-600" />
+        <circle cx="12" cy="11.2" r="1.5" className="fill-blue-600" />
       </svg>
     );
   }
 
-  // 4. Python
+  // Python
   if (norm.includes("python")) {
     return (
       <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
@@ -188,7 +80,7 @@ function TaxonomySkillIcon({ icon }: { icon: string }) {
     );
   }
 
-  // 5. PostgreSQL: Official elephant silhouette
+  // PostgreSQL
   if (norm.includes("postgres")) {
     return (
       <svg viewBox="2 2 20 20" className="w-6 h-6" fill="#336791" aria-hidden="true">
@@ -197,34 +89,34 @@ function TaxonomySkillIcon({ icon }: { icon: string }) {
     );
   }
 
-  // 6. FastAPI
+  // FastAPI
   if (norm.includes("fastapi")) {
     return (
       <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" aria-hidden="true">
-        <circle cx="12" cy="12" r="11" fill="#009688" />
+        <circle cx="12" cy="12" r="11" fill="#0284C7" />
         <path d="M12.8 4L6.5 13.5H12L11.2 20L17.5 10.5H12L12.8 4Z" fill="#ffffff" />
       </svg>
     );
   }
 
-  // 7. WebSockets
+  // WebSockets
   if (norm.includes("websocket") || norm.includes("socket")) {
     return (
       <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" aria-hidden="true">
         <path
           d="M12 4C7.58 4 4 7.58 4 12c0 2.21.9 4.21 2.34 5.66l1.42-1.42C6.67 15.15 6 13.66 6 12c0-3.31 2.69-6 6-6c1.66 0 3.15.67 4.24 1.76l1.42-1.42C16.21 4.9 14.21 4 12 4z"
-          fill="#6366F1"
+          fill="#2563EB"
         />
         <path
           d="M12 20c4.42 0 8-3.58 8-8c0-2.21-.9-4.21-2.34-5.66l-1.42 1.42C17.33 8.85 18 10.34 18 12c0 3.31-2.69 6-6 6c-1.66 0-3.15-.67-4.24-1.76l-1.42 1.42C7.79 19.1 9.79 20 12 20z"
-          fill="#6366F1"
+          fill="#2563EB"
         />
-        <circle cx="12" cy="12" r="2.5" fill="#4F46E5" />
+        <circle cx="12" cy="12" r="2.5" fill="#1D4ED8" />
       </svg>
     );
   }
 
-  // 8. Git
+  // Git
   if (norm.includes("git")) {
     return (
       <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" aria-hidden="true">
@@ -244,44 +136,59 @@ function TaxonomySkillIcon({ icon }: { icon: string }) {
       <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <rect width="24" height="24" rx="4" fill="#3178c6" />
         <path d="M12.5 10H7.5V12H9V18H11V12H12.5V10Z" fill="white" />
-        <path d="M14 15.5C14.5 16.5 15.5 16.8 16.5 16.5C17.5 16.2 17.5 15.2 17.2 14.8C16.8 14.2 15.2 13.8 14.5 13.2C13.5 12.4 13.7 11 14.5 10.4C15.5 9.6 17 9.8 17.8 10.5L16.6 11.7C16.2 11.3 15.5 11.1 14.9 11.4C14.4 11.6 14.4 12.3 14.8 12.6C15.4 13.1 17 13.4 17.8 14.2C18.6 15 18.5 16.6 17.2 17.5C16 18.3 14.2 18 13 16.8L14 15.5Z" fill="white" />
+        <path
+          d="M14 15.5C14.5 16.5 15.5 16.8 16.5 16.5C17.5 16.2 17.5 15.2 17.2 14.8C16.8 14.2 15.2 13.8 14.5 13.2C13.5 12.4 13.7 11 14.5 10.4C15.5 9.6 17 9.8 17.8 10.5L16.6 11.7C16.2 11.3 15.5 11.1 14.9 11.4C14.4 11.6 14.4 12.3 14.8 12.6C15.4 13.1 17 13.4 17.8 14.2C18.6 15 18.5 16.6 17.2 17.5C16 18.3 14.2 18 13 16.8L14 15.5Z"
+          fill="white"
+        />
       </svg>
     );
   }
 
-  // Fallback icon
-  return <Layers className="w-5 h-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />;
+  return <Layers className="w-5 h-5 text-zinc-800 dark:text-zinc-200" aria-hidden="true" />;
 }
 
-/**
- * Section Top Icon renderer (Default is Code `< / >`)
- */
 function SectionMark({ iconName }: { iconName?: string }) {
   const norm = (iconName || "code").toLowerCase();
 
   return (
     <div
-      className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 border border-blue-100 dark:border-blue-800/60 flex items-center justify-center text-blue-600 dark:text-blue-400 font-mono text-base font-bold shadow-xs select-none"
+      className="flex h-11 w-11 items-center justify-center rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 font-sans text-sm font-bold text-zinc-900 dark:text-white select-none"
       aria-hidden="true"
     >
       {norm === "code" || norm === "< / >" || norm === "</>" ? (
         <span>&lt;/&gt;</span>
       ) : norm === "terminal" ? (
-        <Terminal className="w-5 h-5" />
+        <Terminal className="w-4 h-4" />
       ) : norm === "cpu" ? (
-        <Cpu className="w-5 h-5" />
+        <Cpu className="w-4 h-4" />
       ) : norm === "database" ? (
-        <Database className="w-5 h-5" />
+        <Database className="w-4 h-4" />
       ) : (
-        <Code className="w-5 h-5" />
+        <Code className="w-4 h-4" />
       )}
     </div>
   );
 }
 
+function SkillsDotGrid({ className }: { className?: string }) {
+  return (
+    <div
+      className={cn("hidden md:grid grid-cols-6 gap-2 pointer-events-none select-none", className)}
+      aria-hidden="true"
+    >
+      {Array.from({ length: 18 }).map((_, i) => (
+        <span
+          key={i}
+          className="h-1 w-1 rounded-full bg-zinc-900 dark:bg-zinc-300"
+        />
+      ))}
+    </div>
+  );
+}
+
 /**
- * Technical Taxonomy Section
- * Strictly reproduces the Desktop (4-col) and Mobile (2-col) visual references.
+ * Home Skills Section
+ * Monochrome editorial 4-column technology showcase matching the design system.
  */
 export function TechnicalTaxonomySection({
   config,
@@ -299,186 +206,146 @@ export function TechnicalTaxonomySection({
     return null;
   }
 
-  // Decorative Visual Settings
-  const deco = config.decorativeVisual || {
-    enabled: true,
-    assetUrl: "/images/taxonomy-window-illustration.png",
-    position: "top-right",
-    mobileVisibility: "show",
-    opacityPreset: "medium",
-    accentVariant: "blue",
-  };
+  const eyebrowText =
+    !config.eyebrow || config.eyebrow.toUpperCase() === "TECHNICAL TAXONOMY"
+      ? "SKILLS"
+      : config.eyebrow;
 
-  const decoPositionClass =
-    deco.position === "center-right"
-      ? "top-1/4 right-3 sm:right-6 lg:right-10"
-      : deco.position === "bottom-right"
-      ? "bottom-6 right-3 sm:right-6 lg:right-10"
-      : "top-4 sm:top-6 lg:top-8 right-3 sm:right-6 lg:right-10";
+  const isLegacyTitle =
+    (config.titlePrimary || "").toLowerCase() === "technical" &&
+    (config.titleAccent || "").toLowerCase() === "taxonomy";
 
-  const decoOpacityClass =
-    deco.opacityPreset === "subtle"
-      ? "opacity-40 dark:opacity-20"
-      : "opacity-95 dark:opacity-40";
-
-  const decoVisibilityClass =
-    deco.mobileVisibility === "hide" ? "hidden lg:block" : "block";
+  const titlePrimary = isLegacyTitle ? "Technologies I" : config.titlePrimary || "Technologies I";
+  const titleAccent = isLegacyTitle ? "Work With" : config.titleAccent || "Work With";
 
   return (
     <section
-      id="taxonomy"
-      aria-label="Technical Taxonomy"
+      id="skills"
+      aria-label="Technologies I Work With"
       className={cn(
-        "relative w-full py-8 sm:py-12 lg:py-14 transition-colors duration-200",
+        "relative w-full overflow-clip border-b border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50/70 dark:bg-[#080e18] text-zinc-900 dark:text-white transition-colors duration-200 py-10 sm:py-14 lg:py-16",
         className
       )}
     >
-      <div className="mx-auto w-full max-w-screen-2xl px-3 sm:px-6 lg:px-8 xl:px-12">
-        {/* ========================================================================= */}
-        {/* MAIN SECTION CARD CONTAINER                                               */}
-        {/* Matches reference's spacious, rounded container with subtle border & bg   */}
-        {/* ========================================================================= */}
-        <div className="relative rounded-[22px] sm:rounded-[34px] lg:rounded-[40px] border border-slate-100/90 dark:border-slate-800/80 bg-[#FAFCFF] dark:bg-[#070D18] p-3.5 sm:p-7 lg:p-12 xl:p-14 overflow-hidden shadow-[0_4px_24px_rgba(0,0,0,0.02)]">
-          {/* Subtle Decorative Background Geometry */}
-          <div
-            className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-blue-100/35 dark:bg-blue-900/10 blur-3xl"
-            aria-hidden="true"
-          />
-          <div
-            className="pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-sky-100/30 dark:bg-sky-900/10 blur-3xl"
-            aria-hidden="true"
-          />
+      {/* Subtle architectural corner shapes & dot grids with light scroll float */}
+      <ScrollFloat
+        yRange={[-16, 16]}
+        className="pointer-events-none select-none absolute -left-24 -top-24 h-64 w-64 z-0"
+      >
+        <div
+          className="h-full w-full rounded-full bg-zinc-200/60 dark:bg-zinc-900/45"
+          aria-hidden="true"
+        />
+      </ScrollFloat>
+      <ScrollFloat
+        yRange={[18, -18]}
+        className="pointer-events-none select-none absolute -right-24 -bottom-24 h-72 w-[420px] z-0"
+      >
+        <div
+          className="h-full w-full rounded-[140px] -rotate-12 bg-zinc-200/60 dark:bg-zinc-900/45"
+          aria-hidden="true"
+        />
+      </ScrollFloat>
+      <ScrollFloat yRange={[12, -12]} className="absolute right-6 xl:right-12 top-6 z-0">
+        <SkillsDotGrid />
+      </ScrollFloat>
+      <ScrollFloat yRange={[-12, 12]} className="absolute left-6 xl:left-12 bottom-6 z-0">
+        <SkillsDotGrid />
+      </ScrollFloat>
 
-          {/* ======================================================================= */}
-          {/* DECORATIVE RIGHT-SIDE TECHNICAL WINDOW ILLUSTRATION                     */}
-          {/* Strictly reproducing the code window preview from the visual reference  */}
-          {/* ======================================================================= */}
-          {deco.enabled !== false && deco.assetUrl && (
-            <div
-              className={cn(
-                "absolute pointer-events-none select-none z-0 transition-opacity duration-300",
-                decoPositionClass,
-                decoOpacityClass,
-                decoVisibilityClass
-              )}
-              aria-hidden="true"
-            >
-              <div className="relative w-28 sm:w-48 md:w-64 lg:w-80 xl:w-[380px] aspect-[4/3] drop-shadow-sm">
-                <Image
-                  src={deco.assetUrl}
-                  alt="Technical architecture illustration"
-                  fill
-                  sizes="(max-width: 640px) 120px, (max-width: 1024px) 250px, 380px"
-                  className="object-contain"
-                  priority={false}
-                />
-              </div>
-            </div>
-          )}
-
-          {/* ======================================================================= */}
-          {/* SECTION HEADER                                                          */}
-          {/* Hierarchy: Icon -> Eyebrow -> Main Title -> Description                 */}
-          {/* ======================================================================= */}
-          <div className="relative z-10 max-w-2xl mb-6 sm:mb-10 lg:mb-12">
-            {/* A. Section Icon */}
-            <div className="mb-3.5 sm:mb-5">
+      <div className="relative z-10 mx-auto w-full max-w-screen-2xl px-4 sm:px-6 lg:px-8 xl:px-12">
+        {/* Section Header */}
+        <Reveal yOffset={14}>
+          <div className="max-w-2xl mb-7 sm:mb-9">
+            <div className="mb-4 flex items-center gap-3">
               <SectionMark iconName={config.sectionIcon} />
+              <span className="h-[1px] w-7 bg-zinc-300 dark:bg-zinc-700" aria-hidden="true" />
+              <span className="font-sans text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-zinc-700 dark:text-zinc-300">
+                {eyebrowText}
+              </span>
             </div>
 
-            {/* B. Eyebrow */}
-            <div className="text-[10px] sm:text-xs font-bold tracking-[0.16em] uppercase text-slate-500 dark:text-slate-400 mb-1.5 sm:mb-2.5">
-              {config.eyebrow || "TECHNICAL TAXONOMY"}
-            </div>
-
-            {/* C. Main Title with Distinct Accent Word */}
-            <h2 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.08] mb-2.5 sm:mb-4">
-              <span>{config.titlePrimary || "Technical"}</span>
-              <br />
-              <span className="text-[#1D4ED8] dark:text-[#3B82F6]">
-                {config.titleAccent || "Taxonomy"}
+            <h2 className="font-sans text-2xl sm:text-3xl lg:text-[40px] font-bold tracking-tight text-zinc-900 dark:text-white leading-[1.12] mb-2.5 sm:mb-3">
+              <span>{titlePrimary}</span>{" "}
+              <span className="inline-block bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 px-3 py-0.5 leading-none">
+                {titleAccent}
               </span>
             </h2>
 
-            {/* D. Description */}
-            <p className="text-xs sm:text-sm lg:text-base text-slate-500 dark:text-slate-400 leading-relaxed font-normal max-w-xl">
-              {config.description}
+            <p className="font-sans text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed font-normal max-w-2xl">
+              {config.description ||
+                "Tools and technologies I use to build websites, applications and AI-powered solutions."}
             </p>
           </div>
+        </Reveal>
 
-          {/* ======================================================================= */}
-          {/* SKILL GRID                                                              */}
-          {/* Strict 4 columns on Desktop, strict 2 columns on Mobile                 */}
-          {/* ======================================================================= */}
-          <div className="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3.5 lg:gap-4.5 mb-6 sm:mb-10">
-            {skills.map((skill) => {
-              const squircleStyle = getSkillSquircleStyle(skill.icon || skill.name);
-
-              const cardContent = (
+        {/* 4-Column Desktop / 2-Column Mobile Skill Cards Grid */}
+        <StaggerGroup
+          staggerDelay={0.045}
+          className="grid grid-cols-2 lg:grid-cols-4 auto-rows-fr gap-3 sm:gap-4 mb-7 sm:mb-9"
+        >
+          {skills.map((skill) => {
+            const cardContent = (
+              <div className="group flex h-full items-center gap-3 sm:gap-3.5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-zinc-400 dark:hover:border-zinc-600 hover:-translate-y-0.5 px-3.5 sm:px-4 py-3 sm:py-3.5 transition-all duration-200">
                 <div
-                  className="group relative flex items-center gap-1.5 sm:gap-3 p-2 sm:p-3 lg:p-4 rounded-xl sm:rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-100 dark:border-slate-800/80 shadow-[0_2px_8px_rgba(0,0,0,0.02)] hover:shadow-md hover:border-blue-300 dark:hover:border-blue-700/60 transition-all duration-200 h-full"
+                  className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl border border-zinc-200/80 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 p-2"
+                  aria-hidden="true"
                 >
-                  {/* Left: Squircle Icon Container */}
-                  <div
-                    className={cn(
-                      "shrink-0 w-8 h-8 sm:w-11 sm:h-11 lg:w-12 lg:h-12 rounded-lg sm:rounded-xl lg:rounded-2xl border flex items-center justify-center p-1.5 sm:p-2 lg:p-2.5 transition-transform duration-200 group-hover:scale-105",
-                      squircleStyle.bg,
-                      squircleStyle.border
-                    )}
-                    aria-hidden="true"
-                  >
-                    <TaxonomySkillIcon icon={skill.icon || skill.name} />
-                  </div>
+                  <TaxonomySkillIcon icon={skill.icon || skill.name} />
+                </div>
 
-                  {/* Right: Skill Name & Category Subtitle */}
-                  <div className="flex-1 min-w-0">
-                    <div className="text-[11px] sm:text-sm lg:text-base font-bold text-slate-900 dark:text-white tracking-tight truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                      {skill.name}
-                    </div>
-                    <div className="text-[9px] sm:text-xs text-slate-400 dark:text-slate-400 font-medium truncate mt-0.5">
-                      {skill.category}
-                    </div>
+                <div className="min-w-0 flex-1">
+                  <div className="font-sans text-xs sm:text-sm lg:text-base font-bold text-zinc-900 dark:text-white tracking-tight truncate">
+                    {skill.name}
+                  </div>
+                  <div className="mt-0.5 font-sans text-[10px] sm:text-xs font-normal text-zinc-500 dark:text-zinc-400 truncate">
+                    {skill.category}
                   </div>
                 </div>
-              );
+              </div>
+            );
 
-              if (skill.link) {
-                return (
+            if (skill.link) {
+              return (
+                <StaggerItem key={skill.id} className="h-full">
                   <Link
-                    key={skill.id}
                     href={skill.link}
                     aria-label={skill.ariaLabel || `${skill.name} - ${skill.category}`}
-                    className="block focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500 rounded-xl sm:rounded-2xl"
+                    className="block h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 rounded-2xl"
                   >
                     {cardContent}
                   </Link>
-                );
-              }
+                </StaggerItem>
+              );
+            }
 
-              return (
-                <div key={skill.id} tabIndex={0} className="focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500 rounded-xl sm:rounded-2xl">
+            return (
+              <StaggerItem key={skill.id} className="h-full">
+                <div
+                  tabIndex={0}
+                  className="h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 rounded-2xl"
+                >
                   {cardContent}
                 </div>
-              );
-            })}
-          </div>
+              </StaggerItem>
+            );
+          })}
+        </StaggerGroup>
 
-          {/* ======================================================================= */}
-          {/* PRIMARY CTA                                                             */}
-          {/* Recreating the prominent blue pill button from the visual reference      */}
-          {/* ======================================================================= */}
-          {config.cta && config.cta.enabled !== false && (
-            <div className="relative z-10 flex flex-col sm:flex-row items-stretch sm:items-center">
+        {/* Bottom Primary CTA Pill */}
+        {config.cta && config.cta.enabled !== false && (
+          <Reveal delay={0.1} yOffset={10}>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center">
               <Link
                 href={config.cta.destination || "/skills"}
-                className="group inline-flex items-center justify-center gap-2 sm:gap-2.5 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-semibold text-xs sm:text-sm shadow-md shadow-blue-600/25 transition-all duration-200 active:scale-[0.98] w-full sm:w-auto"
+                className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 px-6 py-3 text-xs sm:text-sm font-bold text-white dark:text-zinc-900 transition-colors active:scale-[0.98]"
               >
-                <span>{config.cta.text || "Explore Full Skill Catalog"}</span>
-                <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform duration-200 group-hover:translate-x-1" />
+                <span>{config.cta.text || "Explore All Skills"}</span>
+                <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform duration-150 group-hover:translate-x-1" />
               </Link>
             </div>
-          )}
-        </div>
+          </Reveal>
+        )}
       </div>
     </section>
   );

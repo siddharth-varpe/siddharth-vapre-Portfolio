@@ -156,11 +156,8 @@ export function DynamicOrbit({ skills, settings, className = "" }: DynamicOrbitP
         }
       `}</style>
 
-      {/* Orbit Canvas Background Glow & Radial Guides */}
+      {/* Orbit Canvas Radial Guides */}
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-        {/* Soft Radial Ambient Gradient */}
-        <div className="w-[340px] h-[340px] sm:w-[460px] sm:h-[460px] lg:w-[520px] lg:h-[520px] rounded-full bg-gradient-to-tr from-blue-500/10 via-sky-400/5 to-transparent blur-3xl pointer-events-none" />
-
         {/* Outer Decorative Track Ring */}
         <div className="w-[310px] h-[310px] sm:w-[420px] sm:h-[420px] lg:w-[470px] lg:h-[470px] rounded-full border border-blue-500/15 dark:border-blue-400/10 absolute pointer-events-none" />
 
@@ -219,10 +216,10 @@ export function DynamicOrbit({ skills, settings, className = "" }: DynamicOrbitP
                           tabIndex={0}
                           role="article"
                           aria-label={`${skill.name} - ${skill.category}`}
-                          className="group relative flex flex-col items-center justify-center p-2 sm:p-2.5 rounded-2xl bg-surface/95 dark:bg-zinc-900/90 border border-blue-100 dark:border-zinc-800 shadow-[0_4px_20px_rgba(30,58,138,0.08)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.4)] backdrop-blur-md hover:scale-110 hover:shadow-lg hover:border-blue-400 dark:hover:border-blue-500 transition-transform duration-300 cursor-pointer min-w-[68px] sm:min-w-[82px] min-h-[64px] sm:min-h-[76px] focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="group relative flex flex-col items-center justify-center p-2 sm:p-2.5 rounded-2xl bg-surface/95 dark:bg-zinc-900/90 border border-blue-100 dark:border-zinc-800 backdrop-blur-md hover:scale-110 hover:border-blue-400 dark:hover:border-blue-500 transition-transform duration-300 cursor-pointer min-w-[68px] sm:min-w-[82px] min-h-[64px] sm:min-h-[76px] focus:outline-none focus:ring-2 focus:ring-blue-500"
                         >
                           {/* Tech Icon Container */}
-                          <div className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-xl bg-blue-50/80 dark:bg-zinc-800/80 group-hover:scale-105 transition-transform">
+                          <div className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-zinc-800/80 group-hover:scale-105 transition-transform">
                             <TechIcon name={skill.name} className="w-5 h-5 sm:w-5.5 sm:h-5.5" />
                           </div>
 
@@ -249,12 +246,10 @@ export function DynamicOrbit({ skills, settings, className = "" }: DynamicOrbitP
       {/* Central Visual Disc (Build, Create, Solve, Grow) */}
       {settings.centerVisualEnabled && (
         <div className="absolute z-10 flex items-center justify-center">
-          <div className="w-[124px] h-[124px] sm:w-[150px] sm:h-[150px] lg:w-[164px] lg:h-[164px] rounded-3xl sm:rounded-[32px] bg-gradient-to-b from-zinc-950 via-zinc-900 to-black text-white p-4 sm:p-5 flex flex-col items-center justify-center shadow-[0_12px_40px_rgba(0,0,0,0.35)] border border-zinc-700/50 relative overflow-hidden group">
-            {/* Subtle Top-Light Sheen */}
-            <div className="absolute top-0 inset-x-0 h-1/2 bg-gradient-to-b from-white/10 to-transparent pointer-events-none rounded-t-3xl" />
+          <div className="w-[124px] h-[124px] sm:w-[150px] sm:h-[150px] lg:w-[164px] lg:h-[164px] rounded-3xl sm:rounded-[32px] bg-zinc-950 text-white p-4 sm:p-5 flex flex-col items-center justify-center border border-zinc-700/50 relative overflow-hidden group">
 
             {/* Small Top Eyebrow */}
-            <span className="text-[8px] sm:text-[9px] font-mono uppercase tracking-[0.25em] text-zinc-400 font-semibold mb-1">
+            <span className="text-[8px] sm:text-[9px] font-sans uppercase tracking-[0.25em] text-zinc-400 font-normal mb-1">
               SKILLS
             </span>
 
@@ -266,7 +261,7 @@ export function DynamicOrbit({ skills, settings, className = "" }: DynamicOrbitP
                   return (
                     <span
                       key={idx}
-                      className="text-sm sm:text-base font-serif italic text-blue-400 font-medium tracking-wide drop-shadow-[0_2px_8px_rgba(96,165,250,0.5)]"
+                      className="text-sm sm:text-base font-sans italic text-blue-400 font-thin tracking-wide drop-shadow-[0_2px_8px_rgba(96,165,250,0.5)]"
                     >
                       {line}
                     </span>

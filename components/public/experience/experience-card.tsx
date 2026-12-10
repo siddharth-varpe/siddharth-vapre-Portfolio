@@ -125,7 +125,7 @@ export function ExperienceCard({
               track.workMode && (
                 <div className="flex items-center gap-1.5">
                   <Briefcase className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                  <span>{track.workMode}</span>
+                  <span>{track.workMode === "On-site" ? "On-Site" : track.workMode}</span>
                 </div>
               )
             )}
@@ -201,11 +201,11 @@ export function ExperienceCard({
         <div className="space-y-4 pt-3 mt-1">
           {/* 3. Work Highlights (Only if present) */}
           {highlights.length > 0 && viewMode !== "roles" && (
-            <div className="rounded-2xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-100/70 dark:border-blue-900/40 p-4 sm:p-5 space-y-4">
+            <div className="rounded-2xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-800 p-4 sm:p-5 space-y-4">
               {highlights.map((hl) => (
                 <div key={hl.id} className="flex items-start gap-3 sm:gap-4">
                   {/* Semantic Squircle Icon */}
-                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-100/70 dark:bg-blue-900/60 text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/60 flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white dark:bg-zinc-900 text-blue-600 dark:text-blue-400 border border-slate-200 dark:border-zinc-700 flex items-center justify-center shrink-0 mt-0.5">
                     <SemanticWorkIcon type={hl.type} className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
 

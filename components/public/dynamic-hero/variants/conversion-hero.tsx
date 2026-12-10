@@ -24,8 +24,8 @@ export function ConversionHeroVariant({ config, className, children }: Conversio
                 </TechnicalLabel>
               )}
               {config.badge && (
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-surface border border-border text-blue-500 dark:text-blue-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500 dark:bg-blue-400 animate-pulse" />
                   <span>{config.badge}</span>
                 </div>
               )}

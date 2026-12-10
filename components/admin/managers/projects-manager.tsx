@@ -198,7 +198,7 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
                         }
                         className={`text-[10px] font-mono px-2 py-1 rounded-md border bg-zinc-950 focus:outline-none ${
                           project.status === "published"
-                            ? "text-emerald-400 border-emerald-500/30"
+                            ? "text-blue-400 border-blue-500/30"
                             : project.status === "draft"
                             ? "text-amber-400 border-amber-500/30"
                             : "text-zinc-400 border-zinc-700"

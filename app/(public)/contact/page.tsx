@@ -17,7 +17,6 @@ import {
 } from "@/components/ui";
 import { ContactForm } from "@/components/public/contact-form";
 import { getPublishedProfile, getPageHero } from "@/lib/server/db/repositories/content";
-import { publicEnv } from "@/lib/env";
 
 export const metadata: Metadata = buildMetadata({
   title: "Contact & Inquiries | Siddharth Varpe",
@@ -33,7 +32,6 @@ export default async function ContactPage() {
   ]);
   const email = profile?.email || "siddharth.varpe0@gmail.com";
   const location = profile?.location || "Pune, Maharashtra, India";
-  const turnstileKey = publicEnv.TURNSTILE_SITE_KEY;
 
   const breadcrumbs = generateBreadcrumbJsonLd([{ name: "Contact", path: "/contact" }]);
 
@@ -47,7 +45,7 @@ export default async function ContactPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
           {/* Left Column: Interactive Contact Form (7 cols) */}
           <div className="lg:col-span-7" id="contact-form">
-            <ContactForm turnstileSiteKey={turnstileKey} />
+            <ContactForm />
           </div>
 
           {/* Right Column: Direct Channels & Operational SLA (5 cols) */}
@@ -69,7 +67,7 @@ export default async function ContactPage() {
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+                    <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 flex items-center justify-center text-blue-600 dark:text-blue-400">
                       <Mail className="w-4 h-4" />
                     </div>
                     <div>
@@ -93,7 +91,7 @@ export default async function ContactPage() {
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
+                    <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 flex items-center justify-center text-blue-600 dark:text-blue-400">
                       <LinkedinIcon className="w-4 h-4" />
                     </div>
                     <div>
@@ -141,7 +139,7 @@ export default async function ContactPage() {
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center text-accent">
+                    <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 flex items-center justify-center text-accent">
                       <MessageSquare className="w-4 h-4" />
                     </div>
                     <div>
@@ -191,9 +189,9 @@ export default async function ContactPage() {
                 </div>
                 <div className="flex items-center justify-between py-1.5">
                   <span className="text-foreground-muted flex items-center gap-1.5">
-                    <ShieldCheck className="w-3 h-3 text-emerald-400" /> ANTI-SPAM
+                    <ShieldCheck className="w-3 h-3 text-blue-500 dark:text-blue-400" /> PROTECTION
                   </span>
-                  <span className="text-emerald-400 font-semibold">Cloudflare Turnstile Active</span>
+                  <span className="text-foreground font-semibold">Rate Limited & Honeypot</span>
                 </div>
               </CardContent>
             </Card>

@@ -13,14 +13,11 @@ export function SkillsApproachBanner({ banner }: SkillsApproachBannerProps) {
   if (!banner.enabled) return null;
 
   return (
-    <div className="relative w-full rounded-3xl overflow-hidden border border-blue-200/70 dark:border-blue-900/40 bg-gradient-to-br from-blue-50/95 via-sky-50/50 to-blue-50/90 dark:from-blue-950/40 dark:via-zinc-900/80 dark:to-blue-950/30 shadow-[0_8px_32px_rgba(30,58,138,0.06)] p-6 sm:p-8 lg:p-10 my-8">
-      {/* Decorative Background ambient blur */}
-      <div className="absolute top-0 right-0 w-80 h-80 bg-blue-400/10 rounded-full blur-3xl pointer-events-none" />
-
+    <div className="relative w-full rounded-3xl overflow-hidden border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 sm:p-8 lg:p-10 my-8">
       <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 lg:gap-10">
         {/* Left Content */}
         <div className="max-w-2xl space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100/70 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-xs font-semibold tracking-wide">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-blue-600 dark:text-blue-400 text-xs font-semibold tracking-wide">
             <Heart className="w-3.5 h-3.5 fill-blue-500 text-blue-500" />
             <span>{banner.eyebrow || "MY APPROACH"}</span>
           </div>

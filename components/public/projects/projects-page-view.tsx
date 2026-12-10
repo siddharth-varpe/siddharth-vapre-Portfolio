@@ -227,7 +227,7 @@ export function ProjectsPageView({ projects, heroConfig, globalCta }: ProjectsPa
           ) : (
             /* Graceful Empty State */
             <div className="rounded-3xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800 p-8 sm:p-12 text-center space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-900/60 flex items-center justify-center mx-auto">
+              <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-zinc-800 text-blue-600 dark:text-blue-400 border border-slate-200 dark:border-zinc-700 flex items-center justify-center mx-auto">
                 <Layers className="w-6 h-6" />
               </div>
               <div className="space-y-1">

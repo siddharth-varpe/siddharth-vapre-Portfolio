@@ -55,7 +55,7 @@ export default async function CertificationsPage() {
                 <CardHeader className="space-y-2 sm:space-y-3">
                   <div className="flex items-center justify-between gap-1.5 sm:gap-2">
                     <div className="flex items-center gap-1.5 sm:gap-2">
-                      <div className="p-1 sm:p-1.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
+                      <div className="p-1 sm:p-1.5 rounded-md bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-blue-600 dark:text-blue-400">
                         <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       </div>
                       <Badge variant="outline" className="text-[9px] sm:text-[11px] font-mono px-1.5 py-0">

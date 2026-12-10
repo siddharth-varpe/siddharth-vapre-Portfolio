@@ -394,7 +394,7 @@ export function ProjectShowcase({
                 className={`transition-all duration-300 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                   isSelected
                     ? "w-6 sm:w-7 h-1 bg-blue-600 dark:bg-blue-500"
-                    : "w-1.5 h-1.5 bg-blue-200/80 dark:bg-slate-700 hover:bg-blue-300"
+                    : "w-1.5 h-1.5 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400"
                 }`}
               />
             );

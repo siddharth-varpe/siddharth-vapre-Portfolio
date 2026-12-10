@@ -142,7 +142,7 @@ export function AdminPanel({ user, session, isDefaultPassword }: AdminPanelProps
         <div className="rounded-xl border border-white/10 bg-surface-muted/40 p-6 backdrop-blur-sm">
           <div className="flex items-center justify-between pb-4 border-b border-white/10">
             <div className="flex items-center gap-2">
-              <Shield className="h-4 w-4 text-emerald-400" />
+              <Shield className="h-4 w-4 text-blue-400" />
               <h2 className="text-sm font-semibold uppercase tracking-wider font-mono text-white">
                 Active Session
               </h2>
@@ -262,7 +262,7 @@ export function AdminPanel({ user, session, isDefaultPassword }: AdminPanelProps
             )}
 
             {passwordStatus.type === "success" && (
-              <div className="flex items-center gap-2 text-xs text-emerald-400 mt-2 font-medium">
+              <div className="flex items-center gap-2 text-xs text-blue-400 mt-2 font-medium">
                 <CheckCircle className="h-4 w-4 shrink-0" />
                 <span>{passwordStatus.message}</span>
               </div>

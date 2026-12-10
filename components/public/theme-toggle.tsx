@@ -67,12 +67,12 @@ export function ThemeToggle() {
       onClick={toggleTheme}
       aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
       title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-      className="inline-flex h-9 w-9 items-center justify-center rounded-full text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800/80 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-95 cursor-pointer"
+      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-zinc-200/90 dark:border-zinc-700/80 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-500 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:focus-visible:ring-white active:scale-95 cursor-pointer"
     >
       {theme === "light" ? (
-        <Sun className="h-5 w-5 text-zinc-800 hover:text-amber-500 transition-transform duration-200 hover:rotate-45" />
+        <Sun className="h-4 w-4 text-zinc-900 transition-transform duration-200 hover:rotate-45" />
       ) : (
-        <Moon className="h-5 w-5 text-zinc-200 hover:text-blue-400 transition-transform duration-200 hover:-rotate-12" />
+        <Moon className="h-4 w-4 text-zinc-100 transition-transform duration-200 hover:-rotate-12" />
       )}
     </button>
   );

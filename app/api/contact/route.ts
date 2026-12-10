@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { saveContactMessage, updateContactMessageDelivery } from "@/lib/server/db";
 import { checkRateLimit, hashClientIp } from "@/lib/server/security/rate-limit";
-import { verifyTurnstileToken } from "@/lib/server/services/turnstile";
 import { sendContactNotification } from "@/lib/server/services/resend";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +18,6 @@ const contactApiSchema = z.object({
     .trim()
     .min(10, "Message must be at least 10 characters")
     .max(5000, "Message cannot exceed 5000 characters"),
-  turnstileToken: z.string().trim().min(1, "Security anti-bot token is required"),
   // Honeypot field: optional string, if populated it triggers silent trap
   company_hp: z.string().optional(),
 });
@@ -99,7 +97,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const { name, email, subject, message, turnstileToken, company_hp } = parsed.data;
+  const { name, email, subject, message, company_hp } = parsed.data;
 
   // 6. Honeypot Check (Silently drop spam bots)
   if (company_hp && company_hp.trim().length > 0) {
@@ -110,19 +108,7 @@ export async function POST(req: Request) {
     );
   }
 
-  // 7. Server-Side Cloudflare Turnstile Verification
-  const verification = await verifyTurnstileToken(turnstileToken, clientIp);
-  if (!verification.success) {
-    return NextResponse.json(
-      {
-        error: "Security verification failed. Please complete the anti-bot challenge and try again.",
-        codes: verification.errorCodes,
-      },
-      { status: 400 }
-    );
-  }
-
-  // 8. RELIABILITY RULE STEP 1: Persist Message to Database FIRST
+  // 7. RELIABILITY RULE STEP 1: Persist Message to Database FIRST
   let savedMessage;
   try {
     savedMessage = await saveContactMessage({
@@ -130,7 +116,7 @@ export async function POST(req: Request) {
       email,
       subject,
       message,
-      turnstileVerified: true,
+      turnstileVerified: false,
       ipHash,
       userAgent,
     });

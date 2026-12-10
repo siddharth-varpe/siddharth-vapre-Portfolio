@@ -1,6 +1,5 @@
 import * as React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import {
   Briefcase,
   Send,
@@ -16,38 +15,158 @@ import type {
   OpportunitiesSectionConfig,
   OpportunityBadge,
 } from "@/types/models";
-import { Container } from "@/components/ui";
-import { Reveal } from "@/components/motion";
+import { Reveal, ScrollFloat, StaggerGroup, StaggerItem } from "@/components/motion";
 
 interface OpenForOpportunitiesSectionProps {
   config?: OpportunitiesSectionConfig;
 }
 
 /**
- * Icon dispatcher for floating opportunity pills.
+ * Monochrome icon selector for specialization pill badges.
  */
 function BadgeIcon({ icon }: { icon: OpportunityBadge["icon"] }) {
   switch (icon) {
     case "database":
     case "server":
-      return <Database className="w-4 h-4 text-blue-600 dark:text-blue-400" />;
+      return <Database className="w-4 h-4 text-zinc-900 dark:text-zinc-100" strokeWidth={1.75} />;
     case "lightning":
-      return <Zap className="w-4 h-4 text-blue-600 dark:text-blue-400" />;
+      return <Zap className="w-4 h-4 text-zinc-900 dark:text-zinc-100" strokeWidth={1.75} />;
     case "sparkles":
-      return <Sparkles className="w-4 h-4 text-blue-600 dark:text-blue-400" />;
+      return <Sparkles className="w-4 h-4 text-zinc-900 dark:text-zinc-100" strokeWidth={1.75} />;
     case "code":
-      return <Code2 className="w-4 h-4 text-blue-600 dark:text-blue-400" />;
+      return <Code2 className="w-4 h-4 text-zinc-900 dark:text-zinc-100" strokeWidth={1.75} />;
     case "users":
     default:
-      return <Users className="w-4 h-4 text-blue-600 dark:text-blue-400" />;
+      return <Users className="w-4 h-4 text-zinc-900 dark:text-zinc-100" strokeWidth={1.75} />;
   }
 }
 
 /**
- * Open For Opportunities Section (Strict Reference Implementation).
- *
- * Reproduces the visual language, typography, button hierarchy, and
- * original 3D origami paper-airplane vector art + floating pill badges.
+ * Architectural monochrome line-art backdrop matching the inspiration layout:
+ * subtle circular backdrop, dashed orbital ring with anchor dots, and minimalist laptop.
+ */
+function OpportunitiesLineArtBackdrop() {
+  return (
+    <svg
+      viewBox="0 0 460 270"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="w-full h-full pointer-events-none select-none"
+      aria-hidden="true"
+    >
+      {/* Subtle circular backdrop behind right composition */}
+      <circle
+        cx="260"
+        cy="138"
+        r="128"
+        className="fill-zinc-100/75 dark:fill-zinc-800/35"
+      />
+
+      {/* Dashed orbital track connecting top/bottom anchor dots */}
+      <ellipse
+        cx="306"
+        cy="135"
+        rx="94"
+        ry="112"
+        strokeDasharray="5 5"
+        strokeWidth="1.5"
+        className="stroke-zinc-400/80 dark:stroke-zinc-600/80"
+      />
+
+      {/* Top & bottom circular anchor nodes visible above/below pill stack */}
+      <circle
+        cx="306"
+        cy="23"
+        r="5"
+        strokeWidth="2.5"
+        className="fill-white dark:fill-zinc-900 stroke-zinc-900 dark:stroke-white"
+      />
+      <circle
+        cx="306"
+        cy="247"
+        r="5"
+        strokeWidth="2.5"
+        className="fill-white dark:fill-zinc-900 stroke-zinc-900 dark:stroke-white"
+      />
+
+      {/* Minimalist laptop illustration */}
+      <ellipse
+        cx="110"
+        cy="184"
+        rx="46"
+        ry="5.5"
+        className="fill-zinc-200/80 dark:fill-zinc-800/75"
+      />
+      <rect
+        x="70"
+        y="110"
+        width="80"
+        height="56"
+        rx="6"
+        strokeWidth="3"
+        className="fill-white dark:fill-zinc-900 stroke-zinc-900 dark:stroke-white"
+      />
+      <rect
+        x="59"
+        y="169"
+        width="102"
+        height="7"
+        rx="3.5"
+        strokeWidth="2.5"
+        className="fill-white dark:fill-zinc-900 stroke-zinc-900 dark:stroke-white"
+      />
+
+      {/* Crisp code chevron mark </> inside laptop screen */}
+      <path
+        d="M100 132L92 138L100 144"
+        strokeWidth="2.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="stroke-zinc-900 dark:stroke-white"
+      />
+      <path
+        d="M113 129L107 147"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        className="stroke-zinc-900 dark:stroke-white"
+      />
+      <path
+        d="M120 132L128 138L120 144"
+        strokeWidth="2.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="stroke-zinc-900 dark:stroke-white"
+      />
+
+      {/* Three short radiating spark lines at upper-right of laptop */}
+      <path
+        d="M142 100L143 89"
+        strokeWidth="3"
+        strokeLinecap="round"
+        className="stroke-zinc-900 dark:stroke-white"
+      />
+      <path
+        d="M154 104L162 95"
+        strokeWidth="3"
+        strokeLinecap="round"
+        className="stroke-zinc-900 dark:stroke-white"
+      />
+      <path
+        d="M159 115L170 112"
+        strokeWidth="3"
+        strokeLinecap="round"
+        className="stroke-zinc-900 dark:stroke-white"
+      />
+    </svg>
+  );
+}
+
+/**
+ * Open For Opportunities Section Component.
+ * Monochrome architectural layout matching the portfolio design system:
+ * - Full-bleed section wrapper enclosing a clean bordered card container.
+ * - Left column: Briefcase badge + eyebrow, two-line inverted accent headline, subtext, and dual CTAs.
+ * - Right column: Minimalist laptop & orbital dashed arc paired with 3 staggered specialization pills.
  */
 export function OpenForOpportunitiesSection({
   config,
@@ -71,143 +190,132 @@ export function OpenForOpportunitiesSection({
     config?.badges && config.badges.length > 0
       ? config.badges
       : [
-          {
-            id: "b-1",
-            label: "Full-Stack Development",
-            icon: "users",
-          },
-          {
-            id: "b-2",
-            label: "Distributed Systems",
-            icon: "database",
-          },
-          {
-            id: "b-3",
-            label: "AI Applications",
-            icon: "lightning",
-          },
-        ];
+        {
+          id: "b-1",
+          label: "Full-Stack Development",
+          icon: "users",
+        },
+        {
+          id: "b-2",
+          label: "Distributed Systems",
+          icon: "database",
+        },
+        {
+          id: "b-3",
+          label: "AI Applications",
+          icon: "lightning",
+        },
+      ];
 
   return (
     <section
+      id="opportunities"
       aria-label="Open for Opportunities"
-      className="space-y-5 sm:space-y-8"
+      className="relative w-full overflow-clip bg-zinc-50/70 dark:bg-[#080e18] text-zinc-900 dark:text-white transition-colors duration-200 py-10 sm:py-14 lg:py-16"
     >
-      <Container size="public">
+      <div className="relative z-10 mx-auto w-full max-w-screen-2xl px-4 sm:px-6 lg:px-8 xl:px-12">
         <Reveal>
-          <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white/80 dark:bg-slate-900/60 p-5 sm:p-7 lg:p-9 shadow-xs backdrop-blur-sm">
-            {/* Subtle light/dark background ambient accents */}
-            <div
-              className="absolute -top-16 -left-16 w-56 h-56 rounded-full bg-blue-500/5 dark:bg-blue-500/3 blur-3xl pointer-events-none"
-              aria-hidden="true"
-            />
-            <div
-              className="absolute -bottom-16 -right-16 w-56 h-56 rounded-full bg-sky-400/5 dark:bg-sky-400/3 blur-3xl pointer-events-none"
-              aria-hidden="true"
-            />
-
-            {/* Asymmetric 2-Column Composition */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+          <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 sm:p-8 lg:p-10">
+            <div className="grid grid-cols-1 lg:grid-cols-[1.22fr_0.78fr] gap-8 lg:gap-10 items-center">
               {/* ============================================================= */}
               {/* LEFT COLUMN: Eyebrow, Main Headline, Subtext, and CTA buttons */}
               {/* ============================================================= */}
-              <div className="lg:col-span-7 space-y-4 sm:space-y-5 z-10">
-                {/* Eyebrow Badge */}
-                <div className="inline-flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center">
-                    <Briefcase className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" />
+              <div className="min-w-0">
+                <div className="inline-flex items-center gap-3 mb-4">
+                  <div
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 shrink-0"
+                    aria-hidden="true"
+                  >
+                    <Briefcase className="w-4.5 h-4.5 text-zinc-900 dark:text-white" strokeWidth={1.75} />
                   </div>
-                  <span className="text-[11px] sm:text-xs font-mono font-bold tracking-widest text-[#2563EB] dark:text-[#60A5FA] uppercase">
+                  <span className="font-sans text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-zinc-700 dark:text-zinc-300">
                     {eyebrow}
                   </span>
                 </div>
 
-                {/* Editorial Headline with Blue Accent */}
-                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-slate-900 dark:text-white leading-tight">
-                  <span>{titlePrimary}</span>{" "}
-                  <span className="text-[#1D4ED8] dark:text-[#3B82F6]">
+                <h2 className="font-sans text-2xl sm:text-3xl lg:text-[32px] xl:text-[36px] font-bold tracking-tight text-zinc-900 dark:text-white leading-[1.16]">
+                  <span className="block">{titlePrimary}</span>
+                  <span className="mt-1 inline-block rounded-md bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 px-3 py-0.5 leading-tight">
                     {titleAccent}
                   </span>
                 </h2>
 
-                {/* Narrative Description */}
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
+                <p className="mt-3.5 font-sans text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-lg font-normal">
                   {description}
                 </p>
 
-                {/* Dual Action Buttons */}
-                <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-1 sm:pt-2">
-                  {/* Primary CTA: Get in Touch */}
+                <div className="flex flex-wrap items-center gap-3 sm:gap-4 mt-6">
                   <Link
                     href={primaryCtaLink}
-                    className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-[#1D4ED8] hover:bg-blue-700 active:bg-blue-800 text-white text-xs sm:text-sm font-semibold shadow-xs hover:shadow transition-all group"
+                    className="group inline-flex items-center justify-center gap-2.5 h-11 px-5 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-900 text-xs sm:text-sm font-bold transition-colors active:scale-[0.98]"
                   >
-                    <Send className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                    <Send className="w-4 h-4" strokeWidth={1.75} />
                     <span>{primaryCtaText}</span>
-                    <ArrowRight className="w-4 h-4 opacity-80" />
+                    <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1" />
                   </Link>
 
-                  {/* Secondary CTA: Download Resume PDF */}
                   <a
                     href={secondaryCtaLink}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Download verified resume PDF"
-                    className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-semibold shadow-2xs hover:shadow-xs transition-all"
+                    className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-900 dark:text-white text-xs sm:text-sm font-bold transition-colors active:scale-[0.98]"
                   >
-                    <Download className="w-4 h-4 text-[#1D4ED8] dark:text-[#3B82F6]" />
+                    <Download className="w-4 h-4 text-zinc-700 dark:text-zinc-300" strokeWidth={1.75} />
                     <span>{secondaryCtaText}</span>
                   </a>
                 </div>
               </div>
 
               {/* ============================================================= */}
-              {/* RIGHT COLUMN: Paper Airplane Vector Artwork + Floating Pills  */}
+              {/* RIGHT COLUMN: Laptop & Dashed Arc + Staggered Pill Badges     */}
               {/* ============================================================= */}
-              <div className="lg:col-span-5 relative flex items-center justify-center lg:justify-end min-h-[220px] sm:min-h-[260px] pt-4 lg:pt-0">
-                {/* Background Vector Art (Plane, Trajectory & Dot Matrix) */}
-                <div className="absolute inset-0 pointer-events-none flex items-center justify-center lg:justify-end select-none">
-                  <Image
-                    src="/images/opportunities/paper-plane-origami-art.svg"
-                    alt=""
-                    width={480}
-                    height={320}
-                    className="w-full max-w-[420px] h-auto object-contain opacity-95 dark:opacity-90 drop-shadow-xs"
-                    priority
-                  />
-                </div>
+              <div className="relative flex items-center justify-end min-h-[250px] sm:min-h-[270px]">
+                {/* Desktop / Tablet Orbital Backdrop & Laptop Line Art */}
+                <ScrollFloat
+                  yRange={[12, -12]}
+                  className="hidden sm:block absolute inset-y-0 right-0 w-full max-w-[460px]"
+                >
+                  <OpportunitiesLineArtBackdrop />
+                </ScrollFloat>
 
-                {/* Floating Stacked Capsule Badges */}
-                <div className="relative z-10 flex flex-col gap-2.5 sm:gap-3 w-full max-w-[240px] sm:max-w-[260px] ml-auto">
+                {/* Staggered Specialization Pill Badges */}
+                <StaggerGroup
+                  staggerDelay={0.07}
+                  className="relative z-10 flex w-full sm:w-auto flex-col items-stretch sm:items-end gap-3.5 sm:pr-5"
+                >
                   {badges.map((badge, idx) => {
-                    // Stagger translation for organic visual flow matching the reference
                     const offsetClass =
                       idx === 0
-                        ? "self-end translate-x-1"
+                        ? "sm:-translate-x-4"
                         : idx === 1
-                        ? "self-end -translate-x-1"
-                        : "self-end translate-x-2";
+                          ? "sm:translate-x-0"
+                          : "sm:-translate-x-7";
 
                     return (
-                      <div
-                        key={badge.id || badge.label}
-                        className={`flex items-center gap-2.5 sm:gap-3 px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl bg-white/95 dark:bg-slate-800/95 border border-slate-200/90 dark:border-slate-700/80 shadow-md dark:shadow-slate-950/40 backdrop-blur-xs transition-transform hover:-translate-y-0.5 ${offsetClass}`}
-                      >
-                        <div className="w-7 h-7 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center shrink-0">
-                          <BadgeIcon icon={badge.icon} />
+                      <StaggerItem key={badge.id || badge.label} className="w-full sm:w-auto">
+                        <div
+                          className={`flex items-center gap-2.5 sm:gap-3 rounded-2xl border border-zinc-200 dark:border-zinc-700/80 bg-white dark:bg-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-500 hover:-translate-y-0.5 px-4 py-2.5 sm:px-4.5 sm:py-3 transition-all duration-200 ${offsetClass}`}
+                        >
+                          <div
+                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-zinc-200/80 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900"
+                            aria-hidden="true"
+                          >
+                            <BadgeIcon icon={badge.icon} />
+                          </div>
+                          <span className="font-sans text-xs sm:text-sm font-bold text-zinc-900 dark:text-white whitespace-nowrap">
+                            {badge.label}
+                          </span>
                         </div>
-                        <span className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
-                          {badge.label}
-                        </span>
-                      </div>
+                      </StaggerItem>
                     );
                   })}
-                </div>
+                </StaggerGroup>
               </div>
             </div>
           </div>
         </Reveal>
-      </Container>
+      </div>
     </section>
   );
 }

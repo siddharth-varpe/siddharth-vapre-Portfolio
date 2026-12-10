@@ -3,7 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { ArrowRight, ExternalLink, Check, Layers } from "lucide-react";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
+import { useSafeReducedMotion } from "@/components/motion";
 import { GithubIcon } from "@/components/public/icons";
 import type { ProjectDocument } from "@/types/models";
 import {
@@ -46,7 +47,7 @@ const CATEGORY_TABS: { label: CategoryFilter; match: (p: ProjectDocument) => boo
 
 export function ProjectsExplorer({ projects }: ProjectsExplorerProps) {
   const [activeFilter, setActiveFilter] = React.useState<CategoryFilter>("All");
-  const shouldReduceMotion = Boolean(useReducedMotion());
+  const shouldReduceMotion = useSafeReducedMotion();
 
   const filteredProjects = React.useMemo(() => {
     const currentTab = CATEGORY_TABS.find((tab) => tab.label === activeFilter);
@@ -94,7 +95,7 @@ export function ProjectsExplorer({ projects }: ProjectsExplorerProps) {
                 onClick={() => setActiveFilter(tab.label)}
                 className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-md font-mono text-xs uppercase tracking-wider transition-all duration-200 border ${
                   isActive
-                    ? "bg-accent/15 border-accent text-accent font-semibold shadow-sm"
+                    ? "bg-white dark:bg-zinc-900 border-accent text-accent font-semibold shadow-sm"
                     : "bg-surface/50 border-border text-foreground-muted hover:border-border-hover hover:text-foreground"
                 }`}
               >
@@ -102,7 +103,7 @@ export function ProjectsExplorer({ projects }: ProjectsExplorerProps) {
                 <span
                   className={`text-[10px] px-1.5 py-0.2 rounded font-mono ${
                     isActive
-                      ? "bg-accent/20 text-accent font-bold"
+                      ? "bg-slate-100 dark:bg-zinc-800 text-accent font-bold"
                       : "bg-surface-muted text-foreground-muted"
                   }`}
                 >
@@ -175,7 +176,6 @@ export function ProjectsExplorer({ projects }: ProjectsExplorerProps) {
                             className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                             loading={index < 4 ? "eager" : "lazy"}
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent pointer-events-none" />
 
                           <div className="absolute top-2.5 right-2.5">
                             <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-background/90 backdrop-blur-md border border-border text-accent">

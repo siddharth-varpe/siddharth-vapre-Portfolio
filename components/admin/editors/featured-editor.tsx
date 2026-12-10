@@ -36,9 +36,9 @@ const ITEM_TYPES: { value: FeaturedItemType; label: string; icon: React.Componen
 
 const ACCENT_OPTIONS: { value: FeaturedAccent; label: string; color: string }[] = [
   { value: "blue", label: "Blue (Project)", color: "bg-blue-500" },
-  { value: "green", label: "Green (Experience)", color: "bg-emerald-500" },
-  { value: "orange", label: "Orange (Achievement)", color: "bg-amber-500" },
-  { value: "purple", label: "Purple (Certification)", color: "bg-purple-500" },
+  { value: "green", label: "Sky (Experience)", color: "bg-sky-500" },
+  { value: "orange", label: "Amber (Achievement)", color: "bg-amber-500" },
+  { value: "purple", label: "Slate (Certification)", color: "bg-slate-400" },
 ];
 
 function getBadgeIcon(iconName?: string, type?: FeaturedItemType) {
@@ -299,7 +299,7 @@ export function FeaturedEditor({ initialConfig }: FeaturedEditorProps) {
                     </span>
                     <span
                       className={`h-2 w-2 rounded-full ${
-                        item.enabled ? "bg-emerald-500" : "bg-zinc-600"
+                        item.enabled ? "bg-blue-500" : "bg-zinc-600"
                       }`}
                     />
                   </div>
@@ -336,7 +336,7 @@ export function FeaturedEditor({ initialConfig }: FeaturedEditorProps) {
                     onChange={(e) => updateActiveItem({ enabled: e.target.checked })}
                     className="sr-only peer"
                   />
-                  <div className="w-9 h-5 bg-zinc-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600" />
+                  <div className="w-9 h-5 bg-zinc-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600" />
                 </label>
                 <span className="text-xs font-medium text-zinc-300">
                   {activeItem.enabled ? "Visible Publicly" : "Hidden"}
@@ -520,7 +520,7 @@ export function FeaturedEditor({ initialConfig }: FeaturedEditorProps) {
             {/* Type-Specific Fields */}
             {activeItem.type === "experience" && (
               <div className="p-3.5 bg-zinc-950/70 border border-zinc-800/80 rounded-lg space-y-3">
-                <span className="text-xs font-semibold text-emerald-400 uppercase tracking-wider block">
+                <span className="text-xs font-semibold text-sky-400 uppercase tracking-wider block">
                   Experience Metadata
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -534,7 +534,7 @@ export function FeaturedEditor({ initialConfig }: FeaturedEditorProps) {
                           metadata: { ...activeItem.metadata, location: e.target.value },
                         })
                       }
-                      placeholder="Pune, Maharashtra (Hybrid)"
+                      placeholder="Pune, Maharashtra (On-Site)"
                       className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5 text-xs text-white"
                     />
                   </div>
@@ -613,7 +613,7 @@ export function FeaturedEditor({ initialConfig }: FeaturedEditorProps) {
 
             {activeItem.type === "certification" && (
               <div className="p-3.5 bg-zinc-950/70 border border-zinc-800/80 rounded-lg space-y-3">
-                <span className="text-xs font-semibold text-purple-400 uppercase tracking-wider block">
+                <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider block">
                   Certification Metadata
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

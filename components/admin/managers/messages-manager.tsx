@@ -184,7 +184,7 @@ export function MessagesManager({ initialMessages }: MessagesManagerProps) {
                     <span
                       className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono border ${
                         msg.emailDeliveryStatus === "sent"
-                          ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"
+                          ? "bg-blue-500/10 border-blue-500/20 text-blue-400"
                           : msg.emailDeliveryStatus === "failed"
                           ? "bg-rose-500/10 border-rose-500/20 text-rose-400"
                           : msg.emailDeliveryStatus === "skipped"
@@ -295,7 +295,7 @@ export function MessagesManager({ initialMessages }: MessagesManagerProps) {
                 <span
                   className={`font-semibold capitalize ${
                     activeMessage.emailDeliveryStatus === "sent"
-                      ? "text-emerald-400"
+                      ? "text-blue-400"
                       : activeMessage.emailDeliveryStatus === "failed"
                       ? "text-rose-400"
                       : "text-zinc-400"
@@ -312,7 +312,7 @@ export function MessagesManager({ initialMessages }: MessagesManagerProps) {
               </div>
               <div>
                 <span className="text-zinc-500 block text-[10px]">DATABASE</span>
-                <span className="text-emerald-400 font-semibold">Firestore Stored</span>
+                <span className="text-blue-400 font-semibold">Firestore Stored</span>
               </div>
               {activeMessage.emailMessageId && (
                 <div className="col-span-2 sm:col-span-3 pt-1 border-t border-zinc-800/80">

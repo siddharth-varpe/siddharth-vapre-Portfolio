@@ -11,7 +11,6 @@ const contactApiSchema = z.object({
     .trim()
     .min(10, "Message must be at least 10 characters")
     .max(5000, "Message cannot exceed 5000 characters"),
-  turnstileToken: z.string().trim().min(1, "Security anti-bot token is required"),
   company_hp: z.string().optional(),
 });
 
@@ -22,7 +21,6 @@ describe("Contact Form Input Validation & Anti-Abuse", () => {
       email: "alice@example.com",
       subject: "Senior Full-Stack Opportunity",
       message: "Hello Siddharth, I was very impressed by your work and would like to connect.",
-      turnstileToken: "valid-dummy-token",
     };
 
     const res = contactApiSchema.safeParse(valid);
@@ -38,7 +36,6 @@ describe("Contact Form Input Validation & Anti-Abuse", () => {
       name: "   ",
       email: "valid@example.com",
       message: "This is a valid message length exceeding ten characters.",
-      turnstileToken: "token",
     };
 
     const res = contactApiSchema.safeParse(payload);
@@ -58,7 +55,6 @@ describe("Contact Form Input Validation & Anti-Abuse", () => {
         name: "Tester",
         email,
         message: "This is a valid message length exceeding ten characters.",
-        turnstileToken: "token",
       });
       expect(res.success).toBe(false);
     }
@@ -69,7 +65,6 @@ describe("Contact Form Input Validation & Anti-Abuse", () => {
       name: "Tester",
       email: "valid@example.com",
       message: "Too short",
-      turnstileToken: "token",
     };
 
     const res = contactApiSchema.safeParse(payload);
@@ -82,19 +77,6 @@ describe("Contact Form Input Validation & Anti-Abuse", () => {
       name: "Tester",
       email: "valid@example.com",
       message: oversized,
-      turnstileToken: "token",
-    };
-
-    const res = contactApiSchema.safeParse(payload);
-    expect(res.success).toBe(false);
-  });
-
-  it("requires turnstile anti-bot token", () => {
-    const payload = {
-      name: "Tester",
-      email: "valid@example.com",
-      message: "Valid message length here for testing.",
-      turnstileToken: "",
     };
 
     const res = contactApiSchema.safeParse(payload);
@@ -106,7 +88,6 @@ describe("Contact Form Input Validation & Anti-Abuse", () => {
       name: "Spam Bot",
       email: "bot@spam.com",
       message: "Buy cheap backlinks now for your site!",
-      turnstileToken: "dummy",
       company_hp: "Bot Marketing Inc", // Honeypot populated!
     };
 

@@ -5,14 +5,13 @@ import type { ExperienceDocument, ExperienceHighlight } from "@/types/models";
 import { SemanticWorkIcon } from "./semantic-work-icon";
 import { TechIcon } from "./tech-icons";
 import { formatDateRange } from "@/lib/utils/date-format";
+import { cn } from "@/lib/utils";
+import { Reveal, ScrollFloat } from "@/components/motion";
 import {
   Briefcase,
   Calendar,
-  Clock,
-  ArrowRight,
-  MoreVertical,
-  Code2,
   MapPin,
+  ArrowUpRight,
 } from "lucide-react";
 
 interface ProfessionalTrackSectionProps {
@@ -22,14 +21,13 @@ interface ProfessionalTrackSectionProps {
 }
 
 /**
- * Highlights metrics (e.g. 2,000–3,000+, ~90%, 10,000+, 65–75%) in royal blue bold text
- * exactly as styled in the visual source of truth.
+ * Highlights numerical metrics (e.g. 2,000–3,000+, ~90%, 10,000+, 65–75%) in bold monochrome text.
  */
 function renderHighlightedText(text: string) {
   if (!text) return null;
 
-  // Strict regex targeting numerical outcomes, ranges, tildes, percentages, and pluses
-  const pattern = /(?:~?\d{1,3}(?:,\d{3})*(?:–\d{1,3}(?:,\d{3})*)?\+?%?|\d+–\d+%(?:–\d+%)?|\d+–\d+\+?%?|~\d+%(?:–\d+%)?)/g;
+  const pattern =
+    /(?:~?\d{1,3}(?:,\d{3})*(?:–\d{1,3}(?:,\d{3})*)?\+?%?|\d+–\d+%(?:–\d+%)?|\d+–\d+\+?%?|~\d+%(?:–\d+%)?)/g;
 
   const tokens: Array<{ text: string; isMetric: boolean }> = [];
   let lastIndex = 0;
@@ -39,7 +37,6 @@ function renderHighlightedText(text: string) {
     if (match.index > lastIndex) {
       tokens.push({ text: text.substring(lastIndex, match.index), isMetric: false });
     }
-    // Only highlight if contains digits
     const hasDigits = /\d/.test(match[0]);
     tokens.push({ text: match[0], isMetric: hasDigits });
     lastIndex = match.index + match[0].length;
@@ -52,7 +49,7 @@ function renderHighlightedText(text: string) {
     <span>
       {tokens.map((token, i) =>
         token.isMetric ? (
-          <strong key={i} className="text-[#1D4ED8] dark:text-[#3B82F6] font-bold">
+          <strong key={i} className="font-bold text-zinc-900 dark:text-white">
             {token.text}
           </strong>
         ) : (
@@ -60,6 +57,22 @@ function renderHighlightedText(text: string) {
         )
       )}
     </span>
+  );
+}
+
+function TrackDotGrid({ className }: { className?: string }) {
+  return (
+    <div
+      className={cn("hidden md:grid grid-cols-6 gap-2 pointer-events-none select-none", className)}
+      aria-hidden="true"
+    >
+      {Array.from({ length: 18 }).map((_, i) => (
+        <span
+          key={i}
+          className="h-1 w-1 rounded-full bg-zinc-900 dark:bg-zinc-300"
+        />
+      ))}
+    </div>
   );
 }
 
@@ -72,12 +85,15 @@ export function ProfessionalTrackSection({
 
   const { rangeText } = formatDateRange(track.startDate, track.endDate, track.current);
 
-  // Active highlights
-  const highlights: ExperienceHighlight[] = (track.highlights && track.highlights.length > 0)
-    ? track.highlights.filter((h) => h.enabled !== false).sort((a, b) => a.order - b.order)
-    : (track.responsibilities || []).map((resp, idx) => ({
+  const highlights: ExperienceHighlight[] =
+    track.highlights && track.highlights.length > 0
+      ? track.highlights.filter((h) => h.enabled !== false).sort((a, b) => a.order - b.order)
+      : (track.responsibilities || []).map((resp, idx) => ({
         id: `synth-${idx}`,
-        title: idx === 0 ? "Built & Deployed Full-Stack CRM" : "Scalable Inventory Management Platform",
+        title:
+          idx === 0
+            ? "Built & Deployed Full-Stack CRM"
+            : "Scalable Inventory Management Platform",
         description: resp,
         type: idx === 0 ? "crm" : "inventory",
         order: idx,
@@ -85,201 +101,240 @@ export function ProfessionalTrackSection({
       }));
 
   const technologies = track.technologies || [];
+  const workModeDisplay =
+    track.workMode === "On-site" ? "On-Site" : track.workMode;
 
-  return (
-    <section
-      aria-label="Professional Track Record"
-      className={`relative w-full max-w-4xl mx-auto ${className}`}
-    >
-      {/* Editorial Card Container */}
-      <div className="relative rounded-3xl bg-white dark:bg-[#0D1527] border border-[#E2E8F0] dark:border-slate-800/80 shadow-sm dark:shadow-2xl overflow-hidden p-6 sm:p-9 transition-colors">
-        {/* Subtle decorative background gradient / wave */}
-        <div
-          className="absolute -bottom-16 -right-16 w-80 h-80 rounded-full bg-blue-500/5 dark:bg-blue-500/5 blur-3xl pointer-events-none"
-          aria-hidden="true"
-        />
-
-        {/* ========================================================================= */}
-        {/* 1. HEADER ROW: Squircle Briefcase + Track Eyebrow + 3-Dots Menu           */}
-        {/* ========================================================================= */}
-        <div className="flex items-center justify-between gap-3 mb-5 sm:mb-6">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-900/60 flex items-center justify-center shrink-0">
-              <Briefcase className="w-4 h-4" />
-            </div>
-            <span className="text-[11px] sm:text-xs font-bold tracking-widest text-blue-600 dark:text-blue-400 uppercase font-mono">
-              PROFESSIONAL TRACK RECORD
-            </span>
+  const cardBody = (
+    <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 sm:p-8 lg:p-10">
+      <div className="grid grid-cols-1 lg:grid-cols-[270px_1px_1fr] xl:grid-cols-[310px_1px_1fr] gap-6 lg:gap-9 items-start">
+        {/* ================================================================= */}
+        {/* LEFT COLUMN: Employment Badge, Role, Company, Logo, Metadata      */}
+        {/* ================================================================= */}
+        <div className="flex flex-col items-start text-left">
+          {/* Employment Type Badge */}
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-zinc-800 dark:text-zinc-200">
+            <Briefcase className="h-3.5 w-3.5 shrink-0" />
+            <span>{(track.employmentType || "Internship").toUpperCase()}</span>
           </div>
 
-          <div className="text-blue-600/60 dark:text-blue-400/60">
-            <MoreVertical className="w-5 h-5" />
-          </div>
-        </div>
+          {/* Role Title & Company Name */}
+          <h3 className="font-sans text-lg sm:text-xl font-bold tracking-tight text-zinc-900 dark:text-white leading-snug">
+            {track.role}
+          </h3>
+          <p className="mt-1 mb-5 font-sans text-sm sm:text-base font-normal text-zinc-600 dark:text-zinc-400">
+            {track.company}
+          </p>
 
-        {/* ========================================================================= */}
-        {/* 2. ROLE + COMPANY HEADING & UPPER-RIGHT COMPANY LOGO                      */}
-        {/* ========================================================================= */}
-        <div className="flex flex-col-reverse sm:flex-row sm:items-start justify-between gap-4 mb-4 sm:mb-5">
-          <div className="space-y-1 pr-0 sm:pr-4">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-[1.25]">
-              {track.role} <span className="font-semibold text-slate-700 dark:text-slate-300">at</span>{" "}
-              <span className="text-[#1D4ED8] dark:text-[#3B82F6] block sm:inline">
-                {track.company}
-              </span>
-            </h2>
-          </div>
-
-          {/* Company Logo Card */}
-          <div className="shrink-0 self-start sm:self-auto">
-            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-sm p-2 flex flex-col items-center justify-center">
-              {track.companyLogoUrl ? (
-                <div className="relative w-full h-full flex items-center justify-center">
-                  <Image
-                    src={track.companyLogoUrl}
-                    alt={`${track.company} logo`}
-                    width={80}
-                    height={80}
-                    className="object-contain max-h-16 max-w-16"
-                  />
-                </div>
-              ) : (
-                <div className="flex flex-col items-center justify-center text-center p-1">
-                  <Briefcase className="w-6 h-6 text-blue-600 dark:text-blue-400 mb-1" />
-                  <span className="text-[10px] font-bold text-slate-700 dark:text-slate-200 line-clamp-1">
-                    {track.company}
-                  </span>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* ========================================================================= */}
-        {/* 3. METADATA & ACTIONS: Date Range Pill + Full Timeline Link                */}
-        {/* ========================================================================= */}
-        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 mb-5 sm:mb-6">
-          {/* Date Range Pill */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-900/60">
-            <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600 dark:text-blue-400" />
-            <span>{rangeText}</span>
-          </div>
-
-          {/* Full Timeline Action */}
-          {isEmbedPreview ? (
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shadow-2xs">
-              <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-500 dark:text-slate-400" />
-              <span>{track.ctaLabel || "Full Timeline"}</span>
-              <ArrowRight className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-            </div>
-          ) : (
-            <Link
-              href={track.ctaUrl || "/experience"}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-2xs group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-            >
-              <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-500 dark:text-slate-400" />
-              <span>{track.ctaLabel || "Full Timeline"}</span>
-              <ArrowRight className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 group-hover:translate-x-0.5 transition-transform" />
-            </Link>
-          )}
-        </div>
-
-        {/* ========================================================================= */}
-        {/* 4. SUMMARY NARRATIVE                                                      */}
-        {/* ========================================================================= */}
-        <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed mb-6 sm:mb-8 font-normal">
-          {track.description}
-        </p>
-
-        {/* ========================================================================= */}
-        {/* 5. WORK HIGHLIGHTS VERTICAL TIMELINE                                      */}
-        {/* ========================================================================= */}
-        {highlights.length > 0 && (
-          <div className="relative pl-6 sm:pl-8 space-y-6 sm:space-y-7 mb-7 sm:mb-8">
-            {/* Continuous vertical connecting line */}
-            <div
-              className="absolute left-[7px] sm:left-[11px] top-3 bottom-4 w-[2px] bg-blue-200 dark:bg-blue-900/60"
-              aria-hidden="true"
-            />
-
-            {highlights.map((hl) => (
-              <div key={hl.id} className="relative flex items-start gap-3 sm:gap-4">
-                {/* Node dot on the vertical line */}
-                <div
-                  className="absolute -left-[21px] sm:-left-[25px] top-2.5 w-3 h-3 rounded-full bg-blue-600 ring-4 ring-white dark:ring-[#0D1527]"
-                  aria-hidden="true"
-                />
-
-                {/* Automatic Semantic Icon */}
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-900/60 flex items-center justify-center shrink-0 mt-0.5">
-                  <SemanticWorkIcon type={hl.type} className="w-5 h-5" />
-                </div>
-
-                {/* Highlight Content */}
-                <div className="space-y-1">
-                  <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
-                    {hl.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
-                    {renderHighlightedText(hl.description)}
-                  </p>
-                </div>
+          {/* Company Logo Box */}
+          <div className="mb-6 inline-flex items-center justify-center rounded-2xl border border-zinc-200/80 dark:border-zinc-700/80 bg-zinc-50 dark:bg-zinc-800/70 px-6 py-4">
+            {track.companyLogoUrl ? (
+              <Image
+                src={track.companyLogoUrl}
+                alt={`${track.company} logo`}
+                width={150}
+                height={48}
+                className="max-h-11 w-auto object-contain"
+              />
+            ) : (
+              <div className="flex items-center gap-2 text-zinc-700 dark:text-zinc-200">
+                <Briefcase className="h-5 w-5" />
+                <span className="text-xs font-bold">{track.company}</span>
               </div>
-            ))}
+            )}
           </div>
-        )}
 
-        {/* ========================================================================= */}
-        {/* 6. STACK APPLIED PANEL                                                    */}
-        {/* ========================================================================= */}
-        {technologies.length > 0 && (
-          <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 p-4 sm:p-5 space-y-3 mb-6">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-900/60 flex items-center justify-center">
-                <Code2 className="w-3.5 h-3.5" />
+          {/* Metadata Stack */}
+          <div className="flex flex-col gap-3 text-xs sm:text-sm text-zinc-700 dark:text-zinc-300">
+            <div className="flex items-center gap-2.5">
+              <Calendar className="h-4 w-4 shrink-0 text-zinc-500 dark:text-zinc-400" />
+              <span>{rangeText}</span>
+            </div>
+
+            {track.location && (
+              <div className="flex items-center gap-2.5">
+                <MapPin className="h-4 w-4 shrink-0 text-zinc-500 dark:text-zinc-400" />
+                <span>{track.location}</span>
               </div>
-              <span className="text-[10px] sm:text-xs font-bold tracking-wider text-blue-600 dark:text-blue-400 uppercase font-mono">
-                STACK APPLIED
-              </span>
-            </div>
+            )}
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
-              {technologies.map((tech) => (
-                <div
-                  key={tech}
-                  className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs"
-                >
-                  <TechIcon name={tech} className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-                  <span className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
-                    {tech}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* ========================================================================= */}
-        {/* 7. LOCATION & WORK MODE ROW                                               */}
-        {/* ========================================================================= */}
-        <div className="flex items-center gap-3 pt-1">
-          <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-900/60 flex items-center justify-center shrink-0">
-            <MapPin className="w-4 h-4" />
-          </div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-              Location
-            </span>
-            <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
-              {track.location}
-            </span>
-            {track.workMode && (
-              <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-medium">
-                {track.workMode}
-              </span>
+            {workModeDisplay && (
+              <div className="flex items-center gap-2.5">
+                <Briefcase className="h-4 w-4 shrink-0 text-zinc-500 dark:text-zinc-400" />
+                <span className="inline-flex items-center rounded-full border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 px-3 py-0.5 text-xs font-normal text-zinc-700 dark:text-zinc-300">
+                  {workModeDisplay}
+                </span>
+              </div>
             )}
           </div>
         </div>
+
+        {/* Vertical / Horizontal Divider */}
+        <div
+          className="h-[1px] w-full lg:h-full lg:w-[1px] bg-zinc-200 dark:bg-zinc-800"
+          aria-hidden="true"
+        />
+
+        {/* ================================================================= */}
+        {/* RIGHT COLUMN: Overview, Key Contributions, Technologies           */}
+        {/* ================================================================= */}
+        <div className="flex flex-col gap-6 min-w-0">
+          {/* Overview */}
+          <div>
+            <div className="mb-2 flex items-center gap-2">
+              <span className="h-3.5 w-[3px] rounded-full bg-zinc-900 dark:bg-white" aria-hidden="true" />
+              <span className="font-sans text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-700 dark:text-zinc-300">
+                OVERVIEW
+              </span>
+            </div>
+            <p className="font-sans text-xs sm:text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 font-normal">
+              {track.description}
+            </p>
+          </div>
+
+          {/* Key Contributions */}
+          {highlights.length > 0 && (
+            <div>
+              <div className="mb-3 flex items-center gap-2">
+                <span className="h-3.5 w-[3px] rounded-full bg-zinc-900 dark:bg-white" aria-hidden="true" />
+                <span className="font-sans text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-700 dark:text-zinc-300">
+                  KEY CONTRIBUTIONS
+                </span>
+              </div>
+
+              <div className="space-y-4">
+                {highlights.map((hl) => (
+                  <div key={hl.id} className="flex items-start gap-3.5">
+                    <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200">
+                      <SemanticWorkIcon type={hl.type} className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="font-sans text-sm sm:text-base font-bold text-zinc-900 dark:text-white leading-snug">
+                        {hl.title}
+                      </h4>
+                      <p className="mt-0.5 font-sans text-xs sm:text-[13px] leading-relaxed text-zinc-600 dark:text-zinc-400 font-normal">
+                        {renderHighlightedText(hl.description)}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Technologies */}
+          {technologies.length > 0 && (
+            <div>
+              <div className="mb-3 flex items-center gap-2">
+                <span className="h-3.5 w-[3px] rounded-full bg-zinc-900 dark:bg-white" aria-hidden="true" />
+                <span className="font-sans text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-700 dark:text-zinc-300">
+                  TECHNOLOGIES
+                </span>
+              </div>
+
+              <div className="flex flex-wrap gap-2.5">
+                {technologies.map((tech) => (
+                  <span
+                    key={tech}
+                    className="inline-flex items-center gap-2 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 py-1.5 text-xs font-normal text-zinc-800 dark:text-zinc-200 transition-transform duration-150 hover:-translate-y-0.5"
+                  >
+                    <TechIcon name={tech} className="h-4 w-4 shrink-0" />
+                    <span>{tech}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+
+  if (isEmbedPreview) {
+    return (
+      <section aria-label="Professional Track Record" className={cn("w-full", className)}>
+        {cardBody}
+      </section>
+    );
+  }
+
+  return (
+    <section
+      id="experience"
+      aria-label="Professional Track Record"
+      className={cn(
+        "relative w-full overflow-clip border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white dark:bg-[#091019] text-zinc-900 dark:text-white transition-colors duration-200 py-10 sm:py-14 lg:py-16",
+        className
+      )}
+    >
+      {/* Subtle architectural corner shapes & dot grids with light scroll float */}
+      <ScrollFloat
+        yRange={[-16, 16]}
+        className="pointer-events-none select-none absolute -left-24 -top-24 h-64 w-64 z-0"
+      >
+        <div
+          className="h-full w-full rounded-full bg-zinc-100/70 dark:bg-zinc-900/40"
+          aria-hidden="true"
+        />
+      </ScrollFloat>
+      <ScrollFloat
+        yRange={[18, -18]}
+        className="pointer-events-none select-none absolute -right-24 -bottom-24 h-72 w-[420px] z-0"
+      >
+        <div
+          className="h-full w-full rounded-[140px] -rotate-12 bg-zinc-100/70 dark:bg-zinc-900/40"
+          aria-hidden="true"
+        />
+      </ScrollFloat>
+      <ScrollFloat yRange={[12, -12]} className="absolute right-6 xl:right-12 top-6 z-0">
+        <TrackDotGrid />
+      </ScrollFloat>
+      <ScrollFloat yRange={[-12, 12]} className="absolute left-6 xl:left-12 bottom-6 z-0">
+        <TrackDotGrid />
+      </ScrollFloat>
+
+      <div className="relative z-10 mx-auto w-full max-w-screen-2xl px-4 sm:px-6 lg:px-8 xl:px-12">
+        {/* Section Header */}
+        <Reveal yOffset={14}>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 sm:mb-8">
+            <div>
+              <div className="flex items-center gap-2.5 mb-2">
+                <span
+                  className="w-6 h-[2px] bg-zinc-900 dark:bg-white inline-block shrink-0"
+                  aria-hidden="true"
+                />
+                <span className="font-sans text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-zinc-700 dark:text-zinc-300">
+                  EXPERIENCE
+                </span>
+              </div>
+
+              <h2 className="font-sans text-2xl sm:text-3xl lg:text-[40px] font-bold tracking-tight text-zinc-900 dark:text-white leading-[1.12]">
+                Professional{" "}
+                <span className="inline-block bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 px-2.5 py-0.5 leading-none">
+                  Experience
+                </span>
+              </h2>
+
+              <p className="mt-2.5 text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 max-w-2xl leading-relaxed font-normal">
+                A record of the work, systems and outcomes behind my engineering journey.
+              </p>
+            </div>
+
+            <div className="hidden md:block shrink-0 pb-1">
+              <Link
+                href={track.ctaUrl || "/experience"}
+                className="group inline-flex items-center gap-2 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 px-4 py-2 text-xs sm:text-sm font-bold text-zinc-900 dark:text-white transition-colors active:scale-[0.98]"
+              >
+                <span>{track.ctaLabel || "Full Timeline"}</span>
+                <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
+            </div>
+          </div>
+        </Reveal>
+
+        {/* Main 2-Column Track Record Card */}
+        <Reveal delay={0.06} yOffset={16}>
+          {cardBody}
+        </Reveal>
       </div>
     </section>
   );

@@ -37,9 +37,9 @@ export function ProjectsClosingBanner({ className = "", globalCta }: ProjectsClo
           sizes="(max-width: 1280px) 100vw, 1280px"
           className="object-cover object-right sm:object-center"
         />
-        {/* Soft horizontal gradient overlay ensuring 100% text contrast on the left */}
+        {/* Solid contrast scrim */}
         <div
-          className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/80 to-white/20 dark:from-[#08101a]/95 dark:via-[#08101a]/85 dark:to-[#08101a]/30 pointer-events-none"
+          className="absolute inset-0 bg-white/85 dark:bg-[#08101a]/85 pointer-events-none"
           aria-hidden="true"
         />
       </div>
@@ -63,7 +63,7 @@ export function ProjectsClosingBanner({ className = "", globalCta }: ProjectsClo
           {headline === "Always building, always learning." ? (
             <>
               Always building,{" "}
-              <span className="bg-gradient-to-r from-blue-600 via-blue-500 to-indigo-600 dark:from-blue-400 dark:via-blue-300 dark:to-indigo-400 bg-clip-text text-transparent block sm:inline">
+              <span className="text-blue-600 dark:text-blue-400 block sm:inline">
                 always learning.
               </span>
             </>

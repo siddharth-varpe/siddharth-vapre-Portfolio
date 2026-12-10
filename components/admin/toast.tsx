@@ -42,13 +42,13 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             key={toast.id}
             className={`pointer-events-auto flex items-start gap-3 p-4 rounded-xl border shadow-lg animate-in slide-in-from-bottom-3 duration-200 ${
               toast.type === "success"
-                ? "bg-zinc-900 border-emerald-500/30 text-emerald-400"
+                ? "bg-zinc-900 border-blue-500/30 text-blue-400"
                 : toast.type === "error"
                 ? "bg-zinc-900 border-red-500/30 text-red-400"
                 : "bg-zinc-900 border-blue-500/30 text-blue-400"
             }`}
           >
-            {toast.type === "success" && <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-400" />}
+            {toast.type === "success" && <CheckCircle2 className="w-5 h-5 shrink-0 text-blue-400" />}
             {toast.type === "error" && <AlertCircle className="w-5 h-5 shrink-0 text-red-400" />}
             {toast.type === "info" && <Info className="w-5 h-5 shrink-0 text-blue-400" />}
 

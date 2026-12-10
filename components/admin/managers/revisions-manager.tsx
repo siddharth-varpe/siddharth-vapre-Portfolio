@@ -76,7 +76,7 @@ export function RevisionsManager({ initialRevisions }: RevisionsManagerProps) {
   const getActionBadge = (action: string) => {
     switch (action) {
       case "create":
-        return "bg-emerald-500/10 text-emerald-400 border-emerald-500/30";
+        return "bg-blue-500/10 text-blue-400 border-blue-500/30";
       case "update":
         return "bg-amber-500/10 text-amber-400 border-amber-500/30";
       case "delete":

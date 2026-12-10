@@ -62,7 +62,7 @@ export default function DesignSystemShowcasePage() {
           <SectionHeader
             eyebrow="Foundations"
             title="Typography Hierarchy"
-            description="Editorial and monospace type scales using Geist and Geist Mono."
+            description="Helvetica Neue typographic scale using Bold (700), Regular (400), and Thin (100)."
           />
           <div className="rounded-lg border border-border bg-surface p-6 space-y-4">
             <div>
@@ -83,9 +83,9 @@ export default function DesignSystemShowcasePage() {
               </BodyText>
             </div>
             <div>
-              <TechnicalLabel>Technical Monospace Metadata</TechnicalLabel>
+              <TechnicalLabel>Thin Annotation / Metadata</TechnicalLabel>
               <p className="mt-1">
-                <MonoText>SYS_TOKEN: GEIST_MONO_400 | TRACKING: TIGHT | SPEC: TOKENS_V2</MonoText>
+                <MonoText>FONT: HELVETICA_NEUE | WEIGHTS: 100_400_700 | SPEC: TOKENS_V2</MonoText>
               </p>
             </div>
           </div>

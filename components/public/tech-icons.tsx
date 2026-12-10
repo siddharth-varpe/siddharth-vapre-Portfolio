@@ -87,7 +87,7 @@ export function TechIcon({ name, className = "w-5 h-5" }: TechIconProps) {
       <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path
           d="M12.92 2.15C12.48 1.45 11.4 1.76 11.4 2.59V11.5H3.6C2.69 11.5 2.21 12.58 2.82 13.24L11.08 21.85C11.52 22.55 12.6 22.24 12.6 21.41V12.5H20.4C21.31 12.5 21.79 11.42 21.18 10.76L12.92 2.15Z"
-          fill="#3ECF8E"
+          fill="#0284C7"
         />
       </svg>
     );
@@ -99,7 +99,7 @@ export function TechIcon({ name, className = "w-5 h-5" }: TechIconProps) {
       <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path
           d="M12 2C12 7.52 7.52 12 2 12C7.52 12 12 16.48 12 22C12 16.48 16.48 12 22 12C16.48 12 12 7.52 12 2Z"
-          fill="#9333EA"
+          fill="#2563EB"
         />
       </svg>
     );
@@ -168,7 +168,7 @@ export function TechIcon({ name, className = "w-5 h-5" }: TechIconProps) {
   if (normalized.includes("bootstrap")) {
     return (
       <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <rect width="24" height="24" rx="5" className="fill-purple-600" />
+        <rect width="24" height="24" rx="5" className="fill-blue-600" />
         <path
           d="M7 6H13C14.7 6 16 7.1 16 8.7C16 9.8 15.3 10.7 14.3 11.1C15.6 11.5 16.5 12.6 16.5 14C16.5 15.8 15.1 17 13.2 17H7V6ZM9.5 8.2V10.3H12.6C13.5 10.3 14.1 9.8 14.1 9.25C14.1 8.7 13.5 8.2 12.6 8.2H9.5ZM9.5 12.3V14.8H12.9C13.8 14.8 14.5 14.2 14.5 13.55C14.5 12.9 13.8 12.3 12.9 12.3H9.5Z"
           fill="white"
@@ -183,16 +183,16 @@ export function TechIcon({ name, className = "w-5 h-5" }: TechIconProps) {
       <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path
           d="M12 2L3 7.2V16.8L12 22L21 16.8V7.2L12 2Z"
-          className="fill-emerald-600/20 stroke-emerald-600"
+          className="fill-blue-600/20 stroke-blue-600"
           strokeWidth="1.5"
           strokeLinejoin="round"
         />
         <path
           d="M12 6L7.5 8.6V13.8L12 16.4L16.5 13.8V8.6L12 6Z"
-          className="stroke-emerald-600"
+          className="stroke-blue-600"
           strokeWidth="1.2"
         />
-        <circle cx="12" cy="11.2" r="1.5" className="fill-emerald-600" />
+        <circle cx="12" cy="11.2" r="1.5" className="fill-blue-600" />
       </svg>
     );
   }
@@ -237,10 +237,10 @@ export function TechIcon({ name, className = "w-5 h-5" }: TechIconProps) {
   if (normalized.includes("fastapi")) {
     return (
       <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <circle cx="12" cy="12" r="10" className="fill-emerald-500/20 stroke-teal-500" strokeWidth="1.5" />
+        <circle cx="12" cy="12" r="10" className="fill-sky-500/20 stroke-sky-500" strokeWidth="1.5" />
         <path
           d="M13 3L6 14H12L11 21L18 10H12L13 3Z"
-          className="fill-teal-500"
+          className="fill-sky-500"
           strokeLinejoin="round"
         />
       </svg>
@@ -262,9 +262,9 @@ export function TechIcon({ name, className = "w-5 h-5" }: TechIconProps) {
   if (normalized.includes("websocket") || normalized.includes("socket")) {
     return (
       <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M4 12C4 7.58172 7.58172 4 12 4M20 12C20 16.4183 16.4183 20 12 20" className="stroke-indigo-400" strokeWidth="1.5" strokeLinecap="round" strokeDasharray="3 3" />
-        <circle cx="12" cy="12" r="3" className="fill-indigo-500" />
-        <path d="M12 4L14 6M12 4L14 2M12 20L10 18M12 20L10 22" className="stroke-indigo-400" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M4 12C4 7.58172 7.58172 4 12 4M20 12C20 16.4183 16.4183 20 12 20" className="stroke-blue-400" strokeWidth="1.5" strokeLinecap="round" strokeDasharray="3 3" />
+        <circle cx="12" cy="12" r="3" className="fill-blue-500" />
+        <path d="M12 4L14 6M12 4L14 2M12 20L10 18M12 20L10 22" className="stroke-blue-400" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     );
   }
@@ -284,10 +284,10 @@ export function TechIcon({ name, className = "w-5 h-5" }: TechIconProps) {
   if (normalized.includes("prompt")) {
     return (
       <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <rect x="2" y="3" width="20" height="18" rx="4" className="stroke-purple-400" strokeWidth="1.5" />
-        <path d="M6 8L10 12L6 16" className="stroke-purple-400" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        <line x1="12" y1="16" x2="17" y2="16" className="stroke-purple-400" strokeWidth="1.5" strokeLinecap="round" />
-        <circle cx="17" cy="8" r="1.5" className="fill-purple-400 animate-pulse" />
+        <rect x="2" y="3" width="20" height="18" rx="4" className="stroke-sky-400" strokeWidth="1.5" />
+        <path d="M6 8L10 12L6 16" className="stroke-sky-400" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <line x1="12" y1="16" x2="17" y2="16" className="stroke-sky-400" strokeWidth="1.5" strokeLinecap="round" />
+        <circle cx="17" cy="8" r="1.5" className="fill-sky-400 animate-pulse" />
       </svg>
     );
   }
@@ -349,10 +349,10 @@ export function TechIcon({ name, className = "w-5 h-5" }: TechIconProps) {
   if (normalized.includes("system design") || normalized.includes("architecture")) {
     return (
       <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <rect x="2" y="3" width="7" height="6" rx="1.5" className="stroke-indigo-500" strokeWidth="1.5" />
-        <rect x="15" y="3" width="7" height="6" rx="1.5" className="stroke-indigo-500" strokeWidth="1.5" />
-        <rect x="8.5" y="15" width="7" height="6" rx="1.5" className="stroke-indigo-500" strokeWidth="1.5" />
-        <path d="M5.5 9V12H18.5V9M12 12V15" className="stroke-indigo-400" strokeWidth="1.5" strokeLinecap="round" />
+        <rect x="2" y="3" width="7" height="6" rx="1.5" className="stroke-blue-500" strokeWidth="1.5" />
+        <rect x="15" y="3" width="7" height="6" rx="1.5" className="stroke-blue-500" strokeWidth="1.5" />
+        <rect x="8.5" y="15" width="7" height="6" rx="1.5" className="stroke-blue-500" strokeWidth="1.5" />
+        <path d="M5.5 9V12H18.5V9M12 12V15" className="stroke-blue-400" strokeWidth="1.5" strokeLinecap="round" />
       </svg>
     );
   }
@@ -361,11 +361,11 @@ export function TechIcon({ name, className = "w-5 h-5" }: TechIconProps) {
   if (normalized.includes("data structure") || normalized.includes("algorithm") || normalized.includes("dsa")) {
     return (
       <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <circle cx="12" cy="4" r="2.5" className="stroke-emerald-500 fill-emerald-500/20" strokeWidth="1.5" />
-        <circle cx="6" cy="14" r="2.5" className="stroke-emerald-500 fill-emerald-500/20" strokeWidth="1.5" />
-        <circle cx="18" cy="14" r="2.5" className="stroke-emerald-500 fill-emerald-500/20" strokeWidth="1.5" />
-        <circle cx="12" cy="20" r="2" className="stroke-emerald-500 fill-emerald-500/20" strokeWidth="1.5" />
-        <path d="M10 6L7.5 11.5M14 6L16.5 11.5M8 15.5L10.5 18.5M16 15.5L13.5 18.5" className="stroke-emerald-400" strokeWidth="1.2" />
+        <circle cx="12" cy="4" r="2.5" className="stroke-sky-500 fill-sky-500/20" strokeWidth="1.5" />
+        <circle cx="6" cy="14" r="2.5" className="stroke-sky-500 fill-sky-500/20" strokeWidth="1.5" />
+        <circle cx="18" cy="14" r="2.5" className="stroke-sky-500 fill-sky-500/20" strokeWidth="1.5" />
+        <circle cx="12" cy="20" r="2" className="stroke-sky-500 fill-sky-500/20" strokeWidth="1.5" />
+        <path d="M10 6L7.5 11.5M14 6L16.5 11.5M8 15.5L10.5 18.5M16 15.5L13.5 18.5" className="stroke-sky-400" strokeWidth="1.2" />
       </svg>
     );
   }

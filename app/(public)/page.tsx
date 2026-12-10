@@ -79,12 +79,13 @@ export default async function HomePage() {
   const availability = profile?.availability || "Available for Software Engineering roles";
 
   return (
-    <div className="space-y-12 sm:space-y-16 lg:space-y-24 pb-14 sm:pb-20">
+    <div className="flex flex-col">
       {/* ========================================================================= */}
       {/* 1. HIGH-FIDELITY STRICT REFERENCE HERO & INTEGRATED PROOF SYSTEM           */}
       {/* Seamless composition: Content + Portrait + Overlay + Metrics + Transition */}
       {/* ========================================================================= */}
       <HeroSection
+        name={profile?.name || "Siddharth Varpe"}
         eyebrow={eyebrow}
         headline={headline}
         description={description}
@@ -106,22 +107,21 @@ export default async function HomePage() {
 
       {/* ========================================================================= */}
       {/* 4. PROFESSIONAL TRACK RECORD & EXPERIENCE SNAPSHOT                        */}
-      {/* Strict reference implementation: automatic semantic icons, company logo, */}
-      {/* continuous timeline, highlighted metrics, and Stack Applied panel         */}
+      {/* Full-bleed section stacked seamlessly below Featured Highlights           */}
       {/* ========================================================================= */}
       {latestExperience && (
         <ProfessionalTrackSection track={latestExperience} />
       )}
 
       {/* ========================================================================= */}
-      {/* 5. TECHNICAL TAXONOMY                                                     */}
-      {/* Strict reference replacement matching desktop & mobile specifications     */}
+      {/* 5. SKILLS (TECHNICAL TAXONOMY REPLACEMENT)                                */}
+      {/* Full-bleed section stacked seamlessly below Professional Experience        */}
       {/* ========================================================================= */}
       <TechnicalTaxonomySection config={taxonomyConfig} />
 
       {/* ========================================================================= */}
-      {/* 5B. VERIFIED DISTINCTIONS (STRICT REFERENCE IMPLEMENTATION)               */}
-      {/* Dynamic 2-card latest published preview + real database metrics           */}
+      {/* 5B. VERIFIED DISTINCTIONS                                                 */}
+      {/* Full-bleed section stacked seamlessly below Skills                         */}
       {/* ========================================================================= */}
       {distinctionsConfig.enabled && (
         <VerifiedDistinctionsSection
@@ -132,10 +132,8 @@ export default async function HomePage() {
       )}
 
       {/* ========================================================================= */}
-      {/* 6. OPEN FOR OPPORTUNITIES (STRICT REFERENCE IMPLEMENTATION)                */}
-      {/* Asymmetric composition matching desktop & mobile references:               */}
-      {/* Briefcase squircle badge, dual action CTAs, 3D paper airplane origami art  */}
-      {/* with trajectory trail, dot grid, and floating pill specialization badges   */}
+      {/* 6. OPEN FOR OPPORTUNITIES                                                 */}
+      {/* Full-bleed section stacked seamlessly below Verified Distinctions         */}
       {/* ========================================================================= */}
       {opportunitiesConfig.enabled && (
         <OpenForOpportunitiesSection config={opportunitiesConfig} />

@@ -1,8 +1,8 @@
 /**
- * Supabase PostgreSQL Database Schema Types
+ * Neon PostgreSQL Database Schema Types
  * =============================================================================
  * Strongly-typed database record interfaces matching the PostgreSQL tables in
- * supabase/migrations/.
+ * neon/migrations/001_schema.sql.
  * =============================================================================
  */
 
@@ -46,6 +46,7 @@ export interface AboutRow {
   interests?: string[] | null;
   cards?: Array<{ title: string; description: string; icon?: string }> | null;
   order?: number;
+  display_order?: number;
   status: "draft" | "published" | "archived";
   created_at: string;
   updated_at: string;
@@ -74,6 +75,7 @@ export interface SkillRow {
   featured: boolean;
   orbit_enabled?: boolean;
   order: number;
+  display_order?: number;
   status: "draft" | "published" | "archived";
   created_at: string;
   updated_at: string;
@@ -143,6 +145,7 @@ export interface ProjectRow {
   diagram_urls: string[] | null;
   featured: boolean;
   order: number;
+  display_order?: number;
   status: "draft" | "published" | "archived";
   created_at: string;
   updated_at: string;

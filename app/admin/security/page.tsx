@@ -28,7 +28,7 @@ export default async function AdminSecurityPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-zinc-800">
         <div>
           <div className="flex items-center gap-2 text-xs font-mono text-zinc-400 mb-1">
-            <ShieldCheck className="h-4 w-4 text-emerald-400" />
+            <ShieldCheck className="h-4 w-4 text-blue-400" />
             <span>SECURITY ARCHITECTURE // HARD GATEWAY</span>
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-white">

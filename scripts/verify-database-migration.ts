@@ -1,30 +1,56 @@
-import {
-  pingDatabase,
-  getPublishedProfile,
-  getPublishedHero,
-  getPublishedAbout,
-  getPublishedSkills,
-  getPublishedProjects,
-  getPublishedExperience,
-  getPublishedAchievements,
-  getPublishedCertifications,
-  getPublishedMetrics,
-  getPublishedContactSettings,
-  getActiveResume,
-  getPublishedSeo,
-  getPublishedSiteContent,
-  saveContactMessage,
-  getAdminDashboardStats,
-  getAdminProjects,
-} from "../lib/server/db";
+import fs from "node:fs";
+import path from "node:path";
+
+// Load .env.local so verification hits live Neon PostgreSQL
+const envLocalPath = path.resolve(process.cwd(), ".env.local");
+if (fs.existsSync(envLocalPath)) {
+  for (const line of fs.readFileSync(envLocalPath, "utf-8").split("\n")) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const eqIdx = trimmed.indexOf("=");
+    if (eqIdx !== -1) {
+      const key = trimmed.slice(0, eqIdx).trim();
+      let val = trimmed.slice(eqIdx + 1).trim();
+      if (
+        (val.startsWith('"') && val.endsWith('"')) ||
+        (val.startsWith("'") && val.endsWith("'"))
+      ) {
+        val = val.slice(1, -1);
+      }
+      if (!process.env[key]) process.env[key] = val;
+    }
+  }
+}
 
 async function main() {
+  const {
+    pingDatabase,
+    getPublishedProfile,
+    getPublishedHero,
+    getPublishedAbout,
+    getPublishedSkills,
+    getPublishedProjects,
+    getPublishedExperience,
+    getPublishedAchievements,
+    getPublishedCertifications,
+    getPublishedMetrics,
+    getPublishedContactSettings,
+    getActiveResume,
+    getPublishedSeo,
+    getPublishedSiteContent,
+    saveContactMessage,
+    deleteContactMessage,
+    getAdminDashboardStats,
+    getAdminProjects,
+  } = await import("../lib/server/db");
+
   console.log("==================================================");
-  console.log("DATABASE MIGRATION VERIFICATION (MONGODB REMOVED)");
+  console.log("NEON POSTGRESQL MIGRATION VERIFICATION");
   console.log("==================================================");
 
   // 1. Health Ping
   const ping = await pingDatabase();
+  if (!ping.success) throw new Error("Neon ping failed");
   console.log("[PASS] pingDatabase:", ping);
 
   // 2. Public Profile
@@ -41,16 +67,29 @@ async function main() {
   console.log("[PASS] getPublishedHero & getPublishedAbout loaded");
 
   // 4. Collections
-  const skills = await getPublishedSkills();
-  const projects = await getPublishedProjects();
-  const exp = await getPublishedExperience();
-  const ach = await getPublishedAchievements();
-  const cert = await getPublishedCertifications();
-  const metrics = await getPublishedMetrics();
-  const contactSettings = await getPublishedContactSettings();
-  const resume = await getActiveResume();
-  const seo = await getPublishedSeo();
-  const siteContent = await getPublishedSiteContent();
+  const [
+    skills,
+    projects,
+    exp,
+    ach,
+    cert,
+    metrics,
+    contactSettings,
+    resume,
+    seo,
+    siteContent,
+  ] = await Promise.all([
+    getPublishedSkills(),
+    getPublishedProjects(),
+    getPublishedExperience(),
+    getPublishedAchievements(),
+    getPublishedCertifications(),
+    getPublishedMetrics(),
+    getPublishedContactSettings(),
+    getActiveResume(),
+    getPublishedSeo(),
+    getPublishedSiteContent(),
+  ]);
 
   console.log(`[PASS] Skills count: ${skills.length}`);
   console.log(`[PASS] Projects count: ${projects.length}`);
@@ -63,25 +102,30 @@ async function main() {
   console.log(`[PASS] SEO title: ${seo?.title}`);
   console.log(`[PASS] Site content copyright: ${siteContent?.copyright}`);
 
-  // 5. Contact Message persistence
+  // 5. Contact Message roundtrip persistence + cleanup
   const savedMsg = await saveContactMessage({
     name: "Verification Tester",
     email: "tester@example.com",
-    subject: "Database Migration Verification",
-    message: "Verifying message persistence with MongoDB removed.",
+    subject: "Neon Migration Verification",
+    message: "Verifying real Neon PostgreSQL persistence roundtrip.",
     turnstileVerified: true,
   });
-  console.log("[PASS] saveContactMessage id:", savedMsg.id || savedMsg._id);
+  const msgId = savedMsg.id || savedMsg._id!;
+  console.log("[PASS] saveContactMessage id:", msgId);
+  await deleteContactMessage(msgId, "db_verify");
+  console.log("[PASS] cleaned up test contact message");
 
   // 6. Admin stats & projects pagination
   const stats = await getAdminDashboardStats();
   console.log("[PASS] getAdminDashboardStats:", stats.counts);
 
   const adminProjects = await getAdminProjects({ page: 1, limit: 10 });
-  console.log(`[PASS] getAdminProjects pagination: total=${adminProjects.total}, items=${adminProjects.items.length}`);
+  console.log(
+    `[PASS] getAdminProjects pagination: total=${adminProjects.total}, items=${adminProjects.items.length}`
+  );
 
   console.log("==================================================");
-  console.log("ALL VERIFICATION CHECKS PASSED WITH 0 MONGODB CALLS");
+  console.log("ALL NEON POSTGRESQL CHECKS PASSED");
   console.log("==================================================");
 }
 

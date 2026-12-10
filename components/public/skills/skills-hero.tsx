@@ -28,7 +28,7 @@ export function SkillsHero({ skills, settings, metrics }: SkillsHeroProps) {
           {/* Left Column: Hero Content & Metrics */}
           <div className="lg:col-span-6 space-y-6 sm:space-y-8 z-10 text-left">
             {/* Eyebrow */}
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200/60 dark:border-blue-800/40 text-blue-600 dark:text-blue-400">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-blue-600 dark:text-blue-400">
               <span className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400 animate-pulse" />
               <span className="text-[11px] sm:text-xs font-mono font-semibold tracking-wider uppercase">
                 {settings.eyebrow || "SKILLS"}
@@ -55,9 +55,9 @@ export function SkillsHero({ skills, settings, metrics }: SkillsHeroProps) {
                   const Icon = METRIC_ICON_MAP[metric.icon] || Sparkles;
                   // Dynamic subtle badge colors matching reference
                   const badgeStyles = [
-                    "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 border-blue-200/60 dark:border-blue-800/40",
-                    "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200/60 dark:border-emerald-800/40",
-                    "text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 border-purple-200/60 dark:border-purple-800/40",
+                    "text-blue-600 dark:text-blue-400 bg-slate-100 dark:bg-zinc-800 border-slate-200 dark:border-zinc-700",
+                    "text-sky-600 dark:text-sky-400 bg-slate-100 dark:bg-zinc-800 border-slate-200 dark:border-zinc-700",
+                    "text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-zinc-800/70 border-slate-200/60 dark:border-zinc-700/50",
                     "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 border-amber-200/60 dark:border-amber-800/40",
                   ];
                   const currentStyle = badgeStyles[idx % badgeStyles.length];

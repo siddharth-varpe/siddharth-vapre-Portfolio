@@ -6,23 +6,23 @@
   </defs>
   <style>
     .handwritten-line1 {
-      font-family: 'Caveat', 'Brush Script MT', cursive;
-      font-size: 56px;
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 52px;
       font-weight: 700;
       fill: #ffffff;
       filter: url(#textShadow);
     }
     .handwritten-line2 {
-      font-family: 'Caveat', 'Brush Script MT', cursive;
-      font-size: 48px;
-      font-weight: 700;
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 44px;
+      font-weight: 400;
       fill: #f8fafc;
       filter: url(#textShadow);
     }
     .handwritten-line3 {
-      font-family: 'Caveat', 'Brush Script MT', cursive;
-      font-size: 46px;
-      font-weight: 700;
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 42px;
+      font-weight: 100;
       fill: #f1f5f9;
       filter: url(#textShadow);
     }

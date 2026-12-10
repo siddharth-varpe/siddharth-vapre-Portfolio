@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { Send, CheckCircle2, AlertCircle, RefreshCw, Loader2, ShieldCheck } from "lucide-react";
-import { TurnstileWidget } from "./turnstile-widget";
 import {
   Card,
   CardHeader,
@@ -13,10 +12,6 @@ import {
   Button,
   TechnicalLabel,
 } from "@/components/ui";
-
-interface ContactFormProps {
-  turnstileSiteKey?: string;
-}
 
 type FormState =
   | "idle"
@@ -30,7 +25,6 @@ interface FormValues {
   email: string;
   subject: string;
   message: string;
-  turnstileToken: string;
   company_hp: string; // Honeypot
 }
 
@@ -39,16 +33,14 @@ interface FieldErrors {
   email?: string;
   subject?: string;
   message?: string;
-  turnstileToken?: string;
 }
 
-export function ContactForm({ turnstileSiteKey = "" }: ContactFormProps) {
+export function ContactForm() {
   const [values, setValues] = React.useState<FormValues>({
     name: "",
     email: "",
     subject: "",
     message: "",
-    turnstileToken: "",
     company_hp: "",
   });
 
@@ -86,10 +78,6 @@ export function ContactForm({ turnstileSiteKey = "" }: ContactFormProps) {
       nextErrors.message = "Message cannot exceed 5000 characters.";
     }
 
-    if (!values.turnstileToken) {
-      nextErrors.turnstileToken = "Please complete the security verification challenge.";
-    }
-
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   };
@@ -103,11 +91,6 @@ export function ContactForm({ turnstileSiteKey = "" }: ContactFormProps) {
       setErrors((prev) => ({ ...prev, [name]: undefined }));
     }
   };
-
-  const handleTurnstileVerify = React.useCallback((token: string) => {
-    setValues((prev) => ({ ...prev, turnstileToken: token }));
-    setErrors((prev) => ({ ...prev, turnstileToken: undefined }));
-  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -166,7 +149,6 @@ export function ContactForm({ turnstileSiteKey = "" }: ContactFormProps) {
       email: "",
       subject: "",
       message: "",
-      turnstileToken: "",
       company_hp: "",
     });
     setErrors({});
@@ -176,13 +158,13 @@ export function ContactForm({ turnstileSiteKey = "" }: ContactFormProps) {
 
   if (formState === "success") {
     return (
-      <Card className="border-emerald-500/30 bg-emerald-500/5 p-8 sm:p-10 space-y-6">
+      <Card className="border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-8 sm:p-10 space-y-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+          <div className="w-10 h-10 rounded-full bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 flex items-center justify-center text-blue-600 dark:text-blue-400">
             <CheckCircle2 className="w-5 h-5" />
           </div>
           <div>
-            <TechnicalLabel className="text-emerald-400">STATUS // MESSAGE RECORDED</TechnicalLabel>
+            <TechnicalLabel className="text-blue-500 dark:text-blue-400">STATUS // MESSAGE RECORDED</TechnicalLabel>
             <h3 className="text-xl font-bold text-foreground mt-0.5">Transmission Confirmed</h3>
           </div>
         </div>
@@ -194,7 +176,7 @@ export function ContactForm({ turnstileSiteKey = "" }: ContactFormProps) {
         <div className="p-4 rounded-lg border border-border bg-surface/80 space-y-2 text-xs font-mono text-foreground-muted">
           <div className="flex items-center justify-between">
             <span>DATABASE STORAGE:</span>
-            <span className="text-emerald-400 font-semibold">PERSISTED (PostgreSQL Database)</span>
+            <span className="text-blue-600 dark:text-blue-400 font-semibold">PERSISTED (PostgreSQL Database)</span>
           </div>
           <div className="flex items-center justify-between">
             <span>DISPATCH TARGET:</span>
@@ -401,26 +383,11 @@ export function ContactForm({ turnstileSiteKey = "" }: ContactFormProps) {
               </p>
             )}
           </div>
-
-          {/* Cloudflare Turnstile Anti-Bot Widget */}
-          <div className="pt-1">
-            <TurnstileWidget
-              siteKey={turnstileSiteKey}
-              onVerify={handleTurnstileVerify}
-              onError={() => setErrors((p) => ({ ...p, turnstileToken: "Verification error" }))}
-              onExpire={() => setValues((p) => ({ ...p, turnstileToken: "" }))}
-            />
-            {errors.turnstileToken && (
-              <p className="text-xs text-rose-400 font-mono pt-1" role="alert">
-                {errors.turnstileToken}
-              </p>
-            )}
-          </div>
         </CardContent>
 
         <CardFooter className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-border/80">
           <div className="text-[11px] font-mono text-foreground-muted flex items-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+            <ShieldCheck className="w-3.5 h-3.5 text-blue-500 dark:text-blue-400" />
             <span>Zero Spam Guarantee // Durable Persistence</span>
           </div>
 

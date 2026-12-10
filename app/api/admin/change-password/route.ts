@@ -20,11 +20,10 @@ const changePasswordSchema = z
 
 /**
  * =============================================================================
- * [SUPABASE POSTGRESQL MIGRATION POINT]
+ * [NEON POSTGRESQL AUTHENTICATION]
  * =============================================================================
  * Protected Admin Route: Change Password.
- * Direct MongoDB database access removed.
- * Uses Better Auth's standard changePassword API.
+ * Uses Better Auth's standard changePassword API backed by Neon PostgreSQL.
  * =============================================================================
  */
 export async function POST(request: NextRequest) {

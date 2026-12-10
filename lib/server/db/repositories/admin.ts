@@ -1,77 +1,79 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import "server-only";
+import crypto from "node:crypto";
+import {
+  invalidatePortfolioCache,
+  isNeonConfigured,
+  neonDeleteBy,
+  neonInsert,
+  neonQuery,
+  neonQueryOne,
+  neonUpdateBy,
+  neonUpsert,
+} from "@/lib/neon/client";
+import type {
+  AboutRow,
+  AchievementRow,
+  ActivityLogRow,
+  CertificationRow,
+  ContactMessageRow,
+  ContactSettingsRow,
+  ExperienceRow,
+  HeroRow,
+  MediaRow,
+  MetricRow,
+  ProfileRow,
+  ProjectRow,
+  ResumeRow,
+  RevisionRow,
+  SeoRow,
+  SiteContentRow,
+  SkillCategoryRow,
+  SkillRow,
+} from "@/lib/neon/types";
+import { deleteBlob } from "@/lib/server/storage/blob";
+import { parseDateForSort } from "@/lib/utils/date-format";
 import { withDatabaseErrorHandling } from "../errors";
 import { getStore } from "../store";
-import { deleteBlob } from "@/lib/server/storage/blob";
-import { getSupabaseAdmin } from "@/lib/supabase/server";
-import { parseDateForSort } from "@/lib/utils/date-format";
 import {
-  mapProfileFromDb,
-  mapProfileToDb,
-  mapHeroFromDb,
-  mapHeroToDb,
   mapAboutFromDb,
   mapAboutToDb,
-  mapSkillFromDb,
-  mapSkillToDb,
-  mapSkillCategoryFromDb,
-  mapSkillCategoryToDb,
-  mapExperienceFromDb,
-  mapExperienceToDb,
-  mapProjectFromDb,
-  mapProjectToDb,
   mapAchievementFromDb,
   mapAchievementToDb,
+  mapActivityLogFromDb,
   mapCertificationFromDb,
   mapCertificationToDb,
-  mapMetricFromDb,
-  mapMetricToDb,
+  mapContactMessageFromDb,
   mapContactSettingsFromDb,
   mapContactSettingsToDb,
-  mapResumeFromDb,
-  mapResumeToDb,
+  mapExperienceFromDb,
+  mapExperienceToDb,
+  mapHeroFromDb,
+  mapHeroToDb,
   mapMediaFromDb,
   mapMediaToDb,
+  mapMetricFromDb,
+  mapMetricToDb,
+  mapProfileFromDb,
+  mapProfileToDb,
+  mapProjectFromDb,
+  mapProjectToDb,
+  mapResumeFromDb,
+  mapResumeToDb,
+  mapRevisionFromDb,
   mapSeoFromDb,
   mapSeoToDb,
   mapSiteContentFromDb,
   mapSiteContentToDb,
-  mapContactMessageFromDb,
-  mapRevisionFromDb,
-  mapActivityLogFromDb,
+  mapSkillCategoryFromDb,
+  mapSkillCategoryToDb,
+  mapSkillFromDb,
+  mapSkillToDb,
 } from "../mappers";
 import {
   DEFAULT_SKILL_CATEGORIES,
   DEFAULT_SKILLS_PAGE_SETTINGS,
 } from "../default-skills-page-settings";
-import type {
-  ProfileDocument,
-  HeroDocument,
-  AboutDocument,
-  SkillDocument,
-  SkillCategoryDocument,
-  SkillsPageSettings,
-  ExperienceDocument,
-  ProjectDocument,
-  AchievementDocument,
-  CertificationDocument,
-  MetricDocument,
-  ContactSettingsDocument,
-  ResumeMetadataDocument,
-  SeoMetadataDocument,
-  SiteContentDocument,
-  PageHeroConfig,
-  FeaturedSectionConfig,
-  TechnicalTaxonomyConfig,
-  DistinctionsSectionConfig,
-  OpportunitiesSectionConfig,
-  FooterSectionConfig,
-  AboutSectionConfig,
-  RevisionDocument,
-  ActivityLogDocument,
-  ContactMessageDocument,
-  MediaMetadataDocument,
-  ContentStatus,
-} from "@/types";
 import { DEFAULT_PAGE_HEROES } from "../default-page-heroes";
 import { DEFAULT_FEATURED_SECTION } from "../default-featured-section";
 import { DEFAULT_TECHNICAL_TAXONOMY } from "../default-technical-taxonomy";
@@ -79,7 +81,35 @@ import { DEFAULT_DISTINCTIONS_SECTION } from "../default-distinctions-section";
 import { DEFAULT_OPPORTUNITIES_SECTION } from "../default-opportunities-section";
 import { DEFAULT_FOOTER_SECTION } from "../default-footer-section";
 import { DEFAULT_ABOUT_SECTION } from "../default-about-section";
-import crypto from "node:crypto";
+import type {
+  AboutDocument,
+  AboutSectionConfig,
+  AchievementDocument,
+  ActivityLogDocument,
+  CertificationDocument,
+  ContactMessageDocument,
+  ContactSettingsDocument,
+  ContentStatus,
+  DistinctionsSectionConfig,
+  ExperienceDocument,
+  FeaturedSectionConfig,
+  FooterSectionConfig,
+  HeroDocument,
+  MediaMetadataDocument,
+  MetricDocument,
+  OpportunitiesSectionConfig,
+  PageHeroConfig,
+  ProfileDocument,
+  ProjectDocument,
+  ResumeMetadataDocument,
+  RevisionDocument,
+  SeoMetadataDocument,
+  SiteContentDocument,
+  SkillCategoryDocument,
+  SkillDocument,
+  SkillsPageSettings,
+  TechnicalTaxonomyConfig,
+} from "@/types";
 
 export interface PaginationParams {
   page?: number;
@@ -98,7 +128,11 @@ const DEFAULT_PAGE = 1;
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
 
-export function sanitizePagination(params?: PaginationParams): { page: number; limit: number; skip: number } {
+export function sanitizePagination(params?: PaginationParams): {
+  page: number;
+  limit: number;
+  skip: number;
+} {
   const page = Math.max(1, Math.floor(params?.page ?? DEFAULT_PAGE));
   const limit = Math.min(MAX_LIMIT, Math.max(1, Math.floor(params?.limit ?? DEFAULT_LIMIT)));
   const skip = (page - 1) * limit;
@@ -107,6 +141,43 @@ export function sanitizePagination(params?: PaginationParams): { page: number; l
 
 function generateId(prefix: string): string {
   return `${prefix}_${Date.now()}_${crypto.randomBytes(4).toString("hex")}`;
+}
+
+async function fetchAdminSingleton<Row, Doc>(
+  table: string,
+  mapper: (row: Row) => Doc,
+  fallback: () => Doc | null
+): Promise<Doc | null> {
+  if (isNeonConfigured()) {
+    try {
+      const row = await neonQueryOne<Row>(`SELECT * FROM public."${table}" LIMIT 1`);
+      if (row) return mapper(row);
+    } catch (error) {
+      console.warn(`[Neon] fetchAdminSingleton(${table}) issue:`, error);
+    }
+  }
+  return fallback();
+}
+
+async function fetchAdminById<Row, Doc>(
+  table: string,
+  id: string,
+  mapper: (row: Row) => Doc,
+  fallbackList: Doc[]
+): Promise<Doc | null> {
+  if (isNeonConfigured()) {
+    try {
+      const row = await neonQueryOne<Row>(`SELECT * FROM public."${table}" WHERE id = $1 LIMIT 1`, [
+        id,
+      ]);
+      if (row) return mapper(row);
+    } catch (error) {
+      console.warn(`[Neon] fetchAdminById(${table}) issue:`, error);
+    }
+  }
+  return (
+    fallbackList.find((item: any) => item.id === id || item._id === id) || null
+  );
 }
 
 // -----------------------------------------------------------------------------
@@ -118,32 +189,30 @@ export async function logAdminActivity(
 ): Promise<void> {
   return withDatabaseErrorHandling(async () => {
     const store = getStore();
-    const id = generateId("log");
+    const id = generateId("act");
     const timestamp = new Date();
-    const doc: ActivityLogDocument = {
-      ...activity,
-      id,
-      _id: id,
-      timestamp,
-    };
-    store.activityLogs.unshift(doc);
+    const logEntry: ActivityLogDocument = { ...activity, id, _id: id, timestamp };
+    store.activityLogs.unshift(logEntry);
+    if (store.activityLogs.length > 200) store.activityLogs.pop();
 
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const dbRow = {
-        id,
-        event: doc.event,
-        category: doc.category,
-        status: doc.status,
-        actor: doc.actor,
-        ip_address_masked: doc.ipAddressMasked || null,
-        user_agent: doc.userAgent || null,
-        details: doc.details || null,
-        timestamp: timestamp.toISOString(),
-      };
-      await supabase.from("activity_logs").insert(dbRow);
+    if (isNeonConfigured()) {
+      try {
+        await neonInsert("activity_logs", {
+          id,
+          event: activity.event,
+          category: activity.category,
+          status: activity.status,
+          actor: activity.actor,
+          ip_address_masked: activity.ipAddressMasked || null,
+          user_agent: activity.userAgent || null,
+          details: activity.details || {},
+          timestamp: timestamp.toISOString(),
+        });
+      } catch (error) {
+        console.warn("[Neon] logAdminActivity warning:", error);
+      }
     }
-  }, "Failed to record activity log");
+  }, "Failed to log administrative activity");
 }
 
 export async function recordRevision(
@@ -153,33 +222,31 @@ export async function recordRevision(
     const store = getStore();
     const id = generateId("rev");
     const timestamp = new Date();
-    const doc: RevisionDocument = {
-      ...revision,
-      id,
-      _id: id,
-      timestamp,
-    };
-    store.revisions.unshift(doc);
+    const entry: RevisionDocument = { ...revision, id, _id: id, timestamp };
+    store.revisions.unshift(entry);
+    if (store.revisions.length > 200) store.revisions.pop();
 
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const dbRow = {
-        id,
-        content_type: doc.contentType,
-        content_id: doc.contentId,
-        action: doc.action,
-        previous_state: doc.previousState || null,
-        new_state: doc.newState || null,
-        actor: doc.actor,
-        timestamp: timestamp.toISOString(),
-      };
-      await supabase.from("revisions").insert(dbRow);
+    if (isNeonConfigured()) {
+      try {
+        await neonInsert("revisions", {
+          id,
+          content_type: revision.contentType,
+          content_id: revision.contentId,
+          action: revision.action,
+          previous_state: revision.previousState || null,
+          new_state: revision.newState || null,
+          actor: revision.actor,
+          timestamp: timestamp.toISOString(),
+        });
+      } catch (error) {
+        console.warn("[Neon] recordRevision warning:", error);
+      }
     }
   }, "Failed to record content revision");
 }
 
 // -----------------------------------------------------------------------------
-// DASHBOARD STATS AGGREGATION
+// DASHBOARD STATS AGGREGATION (SINGLE-ROUNDTRIP NEON QUERY)
 // -----------------------------------------------------------------------------
 
 export interface DashboardStats {
@@ -204,39 +271,94 @@ export interface DashboardStats {
 
 export async function getAdminDashboardStats(): Promise<DashboardStats> {
   return withDatabaseErrorHandling(async () => {
+    if (isNeonConfigured()) {
+      try {
+        interface StatsAggregateRow {
+          projects_total: string;
+          projects_published: string;
+          projects_draft: string;
+          projects_archived: string;
+          projects_featured: string;
+          skills_count: string;
+          experience_count: string;
+          achievements_count: string;
+          certifications_count: string;
+          metrics_count: string;
+          messages_total: string;
+          messages_unread: string;
+        }
+
+        const [aggRow, activityRows, revisionRows] = await Promise.all([
+          neonQueryOne<StatsAggregateRow>(`
+            SELECT
+              (SELECT COUNT(*) FROM public.projects) AS projects_total,
+              (SELECT COUNT(*) FROM public.projects WHERE status = 'published') AS projects_published,
+              (SELECT COUNT(*) FROM public.projects WHERE status = 'draft') AS projects_draft,
+              (SELECT COUNT(*) FROM public.projects WHERE status = 'archived') AS projects_archived,
+              (SELECT COUNT(*) FROM public.projects WHERE featured = true) AS projects_featured,
+              (SELECT COUNT(*) FROM public.skills) AS skills_count,
+              (SELECT COUNT(*) FROM public.experiences) AS experience_count,
+              (SELECT COUNT(*) FROM public.achievements) AS achievements_count,
+              (SELECT COUNT(*) FROM public.certifications) AS certifications_count,
+              (SELECT COUNT(*) FROM public.metrics) AS metrics_count,
+              (SELECT COUNT(*) FROM public.contact_messages) AS messages_total,
+              (SELECT COUNT(*) FROM public.contact_messages WHERE status = 'unread') AS messages_unread
+          `),
+          neonQuery<ActivityLogRow>(
+            "SELECT * FROM public.activity_logs ORDER BY timestamp DESC LIMIT 5"
+          ),
+          neonQuery<RevisionRow>(
+            "SELECT * FROM public.revisions ORDER BY timestamp DESC LIMIT 5"
+          ),
+        ]);
+
+        if (aggRow) {
+          const recentActivity = activityRows.map(mapActivityLogFromDb);
+          const recentRevisions = revisionRows.map(mapRevisionFromDb);
+          return {
+            counts: {
+              projectsTotal: Number(aggRow.projects_total || 0),
+              projectsPublished: Number(aggRow.projects_published || 0),
+              projectsDraft: Number(aggRow.projects_draft || 0),
+              projectsArchived: Number(aggRow.projects_archived || 0),
+              projectsFeatured: Number(aggRow.projects_featured || 0),
+              skills: Number(aggRow.skills_count || 0),
+              experience: Number(aggRow.experience_count || 0),
+              achievements: Number(aggRow.achievements_count || 0),
+              certifications: Number(aggRow.certifications_count || 0),
+              metrics: Number(aggRow.metrics_count || 0),
+              messagesTotal: Number(aggRow.messages_total || 0),
+              messagesUnread: Number(aggRow.messages_unread || 0),
+            },
+            recentActivity,
+            recentRevisions,
+            lastUpdated: recentRevisions[0]?.timestamp?.toISOString() ?? null,
+          };
+        }
+      } catch (error) {
+        console.warn("[Neon] getAdminDashboardStats fallback:", error);
+      }
+    }
+
     const store = getStore();
-
-    const projectsTotal = store.projects.length;
-    const projectsPublished = store.projects.filter((p) => p.status === "published").length;
-    const projectsDraft = store.projects.filter((p) => p.status === "draft").length;
-    const projectsArchived = store.projects.filter((p) => p.status === "archived").length;
-    const projectsFeatured = store.projects.filter((p) => p.featured === true).length;
-
-    const messagesTotal = store.contactMessages.length;
-    const messagesUnread = store.contactMessages.filter((m) => m.status === "unread").length;
-
-    const recentActivity = store.activityLogs.slice(0, 5);
-    const recentRevisions = store.revisions.slice(0, 5);
-    const latestRevision = store.revisions[0]?.timestamp?.toISOString() ?? null;
-
     return {
       counts: {
-        projectsTotal,
-        projectsPublished,
-        projectsDraft,
-        projectsArchived,
-        projectsFeatured,
+        projectsTotal: store.projects.length,
+        projectsPublished: store.projects.filter((p) => p.status === "published").length,
+        projectsDraft: store.projects.filter((p) => p.status === "draft").length,
+        projectsArchived: store.projects.filter((p) => p.status === "archived").length,
+        projectsFeatured: store.projects.filter((p) => p.featured === true).length,
         skills: store.skills.length,
         experience: store.experience.length,
         achievements: store.achievements.length,
         certifications: store.certifications.length,
         metrics: store.metrics.length,
-        messagesTotal,
-        messagesUnread,
+        messagesTotal: store.contactMessages.length,
+        messagesUnread: store.contactMessages.filter((m) => m.status === "unread").length,
       },
-      recentActivity,
-      recentRevisions,
-      lastUpdated: latestRevision,
+      recentActivity: store.activityLogs.slice(0, 5),
+      recentRevisions: store.revisions.slice(0, 5),
+      lastUpdated: store.revisions[0]?.timestamp?.toISOString() ?? null,
     };
   }, "Failed to compile admin dashboard metrics");
 }
@@ -246,43 +368,32 @@ export async function getAdminDashboardStats(): Promise<DashboardStats> {
 // -----------------------------------------------------------------------------
 
 export async function getAdminProfile(): Promise<ProfileDocument | null> {
-  return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const { data, error } = await supabase.from("profiles").select("*").limit(1).maybeSingle();
-      if (!error && data) {
-        return mapProfileFromDb(data);
-      }
-    }
-    const store = getStore();
-    return store.profile || null;
-  }, "Failed to retrieve profile");
+  return withDatabaseErrorHandling(
+    () => fetchAdminSingleton<ProfileRow, ProfileDocument>("profiles", mapProfileFromDb, () => getStore().profile || null),
+    "Failed to retrieve profile"
+  );
 }
 
 export async function updateAdminProfile(
-  data: Omit<ProfileDocument, "_id" | "id" | "createdAt" | "updatedAt">,
+  data: Partial<Omit<ProfileDocument, "_id" | "id" | "createdAt" | "updatedAt">>,
   actor: string
-): Promise<ProfileDocument> {
+): Promise<ProfileDocument | null> {
   return withDatabaseErrorHandling(async () => {
     const store = getStore();
-    const existing = store.profile;
-    const now = new Date();
-
+    const existing = (await getAdminProfile()) || store.profile;
     const updated: ProfileDocument = {
       ...existing,
       ...data,
-      id: existing?.id || "profile_root",
-      _id: existing?._id || "profile_root",
-      createdAt: existing?.createdAt || now,
-      updatedAt: now,
+      id: existing.id || "profile_root",
+      _id: existing._id || "profile_root",
+      updatedAt: new Date(),
     };
     store.profile = updated;
 
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const dbPayload = mapProfileToDb(updated);
-      await supabase.from("profiles").upsert({ id: updated.id, ...dbPayload });
+    if (isNeonConfigured()) {
+      await neonUpsert("profiles", { id: updated.id, ...mapProfileToDb(updated) });
     }
+    invalidatePortfolioCache("profile");
 
     await recordRevision({
       contentType: "profile",
@@ -301,7 +412,7 @@ export async function updateAdminProfile(
     });
 
     return updated;
-  }, "Failed to update profile");
+  }, "Failed to update developer profile");
 }
 
 // -----------------------------------------------------------------------------
@@ -309,48 +420,37 @@ export async function updateAdminProfile(
 // -----------------------------------------------------------------------------
 
 export async function getAdminHero(): Promise<HeroDocument | null> {
-  return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const { data, error } = await supabase.from("heroes").select("*").limit(1).maybeSingle();
-      if (!error && data) {
-        return mapHeroFromDb(data);
-      }
-    }
-    const store = getStore();
-    return store.hero || null;
-  }, "Failed to retrieve hero section");
+  return withDatabaseErrorHandling(
+    () => fetchAdminSingleton<HeroRow, HeroDocument>("heroes", mapHeroFromDb, () => getStore().hero || null),
+    "Failed to retrieve hero section"
+  );
 }
 
 export async function updateAdminHero(
-  data: Omit<HeroDocument, "_id" | "id" | "createdAt" | "updatedAt">,
+  data: Partial<Omit<HeroDocument, "_id" | "id" | "createdAt" | "updatedAt">>,
   actor: string
-): Promise<HeroDocument> {
+): Promise<HeroDocument | null> {
   return withDatabaseErrorHandling(async () => {
     const store = getStore();
-    const existing = store.hero;
-    const now = new Date();
-
+    const existing = (await getAdminHero()) || store.hero;
     const updated: HeroDocument = {
       ...existing,
       ...data,
-      id: existing?.id || "hero_root",
-      _id: existing?._id || "hero_root",
-      createdAt: existing?.createdAt || now,
-      updatedAt: now,
+      id: existing.id || "hero_root",
+      _id: existing._id || "hero_root",
+      updatedAt: new Date(),
     };
     store.hero = updated;
 
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const dbPayload = mapHeroToDb(updated);
-      await supabase.from("heroes").upsert({ id: updated.id, ...dbPayload });
+    if (isNeonConfigured()) {
+      await neonUpsert("heroes", { id: updated.id, ...mapHeroToDb(updated) });
     }
+    invalidatePortfolioCache("hero");
 
     await recordRevision({
       contentType: "hero",
       contentId: updated.id!,
-      action: data.status && data.status !== existing?.status ? (data.status === "published" ? "publish" : "update") : "update",
+      action: "update",
       previousState: existing as unknown as Record<string, unknown>,
       newState: data as unknown as Record<string, unknown>,
       actor,
@@ -360,7 +460,7 @@ export async function updateAdminHero(
       category: "content",
       status: "success",
       actor,
-      details: { fields: Object.keys(data) },
+      details: { status: updated.status },
     });
 
     return updated;
@@ -372,48 +472,37 @@ export async function updateAdminHero(
 // -----------------------------------------------------------------------------
 
 export async function getAdminAbout(): Promise<AboutDocument | null> {
-  return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const { data, error } = await supabase.from("abouts").select("*").limit(1).maybeSingle();
-      if (!error && data) {
-        return mapAboutFromDb(data);
-      }
-    }
-    const store = getStore();
-    return store.about || null;
-  }, "Failed to retrieve about section");
+  return withDatabaseErrorHandling(
+    () => fetchAdminSingleton<AboutRow, AboutDocument>("abouts", mapAboutFromDb, () => getStore().about || null),
+    "Failed to retrieve about section"
+  );
 }
 
 export async function updateAdminAbout(
-  data: Omit<AboutDocument, "_id" | "id" | "createdAt" | "updatedAt">,
+  data: Partial<Omit<AboutDocument, "_id" | "id" | "createdAt" | "updatedAt">>,
   actor: string
-): Promise<AboutDocument> {
+): Promise<AboutDocument | null> {
   return withDatabaseErrorHandling(async () => {
     const store = getStore();
-    const existing = store.about;
-    const now = new Date();
-
+    const existing = (await getAdminAbout()) || store.about;
     const updated: AboutDocument = {
       ...existing,
       ...data,
-      id: existing?.id || "about_root",
-      _id: existing?._id || "about_root",
-      createdAt: existing?.createdAt || now,
-      updatedAt: now,
+      id: existing.id || "about_root",
+      _id: existing._id || "about_root",
+      updatedAt: new Date(),
     };
     store.about = updated;
 
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const dbPayload = mapAboutToDb(updated);
-      await supabase.from("abouts").upsert({ id: updated.id, ...dbPayload });
+    if (isNeonConfigured()) {
+      await neonUpsert("abouts", { id: updated.id, ...mapAboutToDb(updated) });
     }
+    invalidatePortfolioCache("about");
 
     await recordRevision({
       contentType: "about",
       contentId: updated.id!,
-      action: data.status && data.status !== existing?.status ? (data.status === "published" ? "publish" : "update") : "update",
+      action: "update",
       previousState: existing as unknown as Record<string, unknown>,
       newState: data as unknown as Record<string, unknown>,
       actor,
@@ -423,7 +512,7 @@ export async function updateAdminAbout(
       category: "content",
       status: "success",
       actor,
-      details: { fields: Object.keys(data) },
+      details: { status: updated.status },
     });
 
     return updated;
@@ -436,22 +525,24 @@ export async function updateAdminAbout(
 
 export async function getAdminSkills(category?: SkillDocument["category"]): Promise<SkillDocument[]> {
   return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      let query = supabase.from("skills").select("*").order("order", { ascending: true });
-      if (category) {
-        query = query.eq("category", category);
-      }
-      const { data, error } = await query;
-      if (!error && data && data.length > 0) {
-        return data.map(mapSkillFromDb);
+    if (isNeonConfigured()) {
+      try {
+        const rows = category
+          ? await neonQuery<SkillRow>(
+              `SELECT * FROM public.skills WHERE category = $1 ORDER BY COALESCE("order", display_order, 0) ASC`,
+              [category]
+            )
+          : await neonQuery<SkillRow>(
+              `SELECT * FROM public.skills ORDER BY COALESCE("order", display_order, 0) ASC`
+            );
+        if (rows.length > 0) return rows.map(mapSkillFromDb);
+      } catch (error) {
+        console.warn("[Neon] getAdminSkills error:", error);
       }
     }
-    const store = getStore();
-    if (category) {
-      return store.skills.filter((s) => s.category === category).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-    }
-    return store.skills.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    let items = [...getStore().skills];
+    if (category) items = items.filter((s) => s.category === category);
+    return items.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   }, "Failed to retrieve skills");
 }
 
@@ -463,21 +554,13 @@ export async function createAdminSkill(
     const store = getStore();
     const id = generateId("skill");
     const now = new Date();
-
-    const doc: SkillDocument = {
-      ...data,
-      id,
-      _id: id,
-      createdAt: now,
-      updatedAt: now,
-    };
+    const doc: SkillDocument = { ...data, id, _id: id, createdAt: now, updatedAt: now };
     store.skills.push(doc);
 
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const dbPayload = mapSkillToDb(doc);
-      await supabase.from("skills").insert({ id, ...dbPayload });
+    if (isNeonConfigured()) {
+      await neonInsert("skills", { id, created_at: now.toISOString(), ...mapSkillToDb(doc) });
     }
+    invalidatePortfolioCache("skills");
 
     await recordRevision({
       contentType: "skill",
@@ -505,22 +588,17 @@ export async function updateAdminSkill(
 ): Promise<SkillDocument | null> {
   return withDatabaseErrorHandling(async () => {
     const store = getStore();
+    const existing = await fetchAdminById<SkillRow, SkillDocument>("skills", id, mapSkillFromDb, store.skills);
+    if (!existing) return null;
+
+    const updated: SkillDocument = { ...existing, ...data, updatedAt: new Date() };
     const idx = store.skills.findIndex((s) => s.id === id || s._id === id);
-    if (idx === -1) return null;
+    if (idx !== -1) store.skills[idx] = updated;
 
-    const existing = store.skills[idx];
-    const updated: SkillDocument = {
-      ...existing,
-      ...data,
-      updatedAt: new Date(),
-    };
-    store.skills[idx] = updated;
-
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const dbPayload = mapSkillToDb(updated);
-      await supabase.from("skills").update(dbPayload).eq("id", id);
+    if (isNeonConfigured()) {
+      await neonUpdateBy("skills", "id", id, mapSkillToDb(updated));
     }
+    invalidatePortfolioCache("skills");
 
     await recordRevision({
       contentType: "skill",
@@ -545,16 +623,16 @@ export async function updateAdminSkill(
 export async function deleteAdminSkill(id: string, actor: string): Promise<boolean> {
   return withDatabaseErrorHandling(async () => {
     const store = getStore();
+    const existing = await fetchAdminById<SkillRow, SkillDocument>("skills", id, mapSkillFromDb, store.skills);
+    if (!existing) return false;
+
     const idx = store.skills.findIndex((s) => s.id === id || s._id === id);
-    if (idx === -1) return false;
+    if (idx !== -1) store.skills.splice(idx, 1);
 
-    const existing = store.skills[idx];
-    store.skills.splice(idx, 1);
-
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      await supabase.from("skills").delete().eq("id", id);
+    if (isNeonConfigured()) {
+      await neonDeleteBy("skills", "id", id);
     }
+    invalidatePortfolioCache("skills");
 
     await recordRevision({
       contentType: "skill",
@@ -576,27 +654,26 @@ export async function deleteAdminSkill(id: string, actor: string): Promise<boole
 }
 
 // -----------------------------------------------------------------------------
-// 4B. SKILL CATEGORIES & SKILLS PAGE SETTINGS
+// 4B. SKILL CATEGORIES & PAGE SETTINGS
 // -----------------------------------------------------------------------------
 
 export async function getAdminSkillCategories(): Promise<SkillCategoryDocument[]> {
   return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const { data, error } = await supabase
-        .from("skill_categories")
-        .select("*")
-        .order("display_order", { ascending: true });
-      if (error) {
-        console.warn("[Supabase] getAdminSkillCategories error:", error.message);
-      } else if (data && data.length > 0) {
-        return data.map(mapSkillCategoryFromDb);
+    if (isNeonConfigured()) {
+      try {
+        const rows = await neonQuery<SkillCategoryRow>(
+          "SELECT * FROM public.skill_categories ORDER BY display_order ASC"
+        );
+        if (rows.length > 0) return rows.map(mapSkillCategoryFromDb);
+      } catch (error) {
+        console.warn("[Neon] getAdminSkillCategories error:", error);
       }
     }
     const store = getStore();
-    const categories = store.skillCategories && store.skillCategories.length > 0
-      ? store.skillCategories
-      : DEFAULT_SKILL_CATEGORIES;
+    const categories =
+      store.skillCategories && store.skillCategories.length > 0
+        ? store.skillCategories
+        : DEFAULT_SKILL_CATEGORIES;
     return [...categories].sort(
       (a, b) => (a.display_order ?? a.order ?? 0) - (b.display_order ?? b.order ?? 0)
     );
@@ -609,26 +686,29 @@ export async function createAdminSkillCategory(
 ): Promise<SkillCategoryDocument> {
   return withDatabaseErrorHandling(async () => {
     const store = getStore();
+    if (!store.skillCategories) store.skillCategories = [...DEFAULT_SKILL_CATEGORIES];
     const id = generateId("cat");
     const now = new Date();
-
+    const order = data.display_order ?? data.order ?? store.skillCategories.length + 1;
     const doc: SkillCategoryDocument = {
       ...data,
       id,
       _id: id,
-      display_order: data.display_order ?? data.order ?? (store.skillCategories?.length || 0) + 1,
-      order: data.display_order ?? data.order ?? (store.skillCategories?.length || 0) + 1,
+      display_order: order,
+      order,
       createdAt: now,
       updatedAt: now,
     };
-    if (!store.skillCategories) store.skillCategories = [...DEFAULT_SKILL_CATEGORIES];
     store.skillCategories.push(doc);
 
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const dbPayload = mapSkillCategoryToDb(doc);
-      await supabase.from("skill_categories").insert({ id, ...dbPayload });
+    if (isNeonConfigured()) {
+      await neonInsert("skill_categories", {
+        id,
+        created_at: now.toISOString(),
+        ...mapSkillCategoryToDb(doc),
+      });
     }
+    invalidatePortfolioCache("skill-categories", "skills");
 
     await recordRevision({
       contentType: "skill" as any,
@@ -657,37 +737,40 @@ export async function updateAdminSkillCategory(
   return withDatabaseErrorHandling(async () => {
     const store = getStore();
     if (!store.skillCategories) store.skillCategories = [...DEFAULT_SKILL_CATEGORIES];
-    const idx = store.skillCategories.findIndex((c) => c.id === id || c._id === id);
-    if (idx === -1) return null;
+    const existing = await fetchAdminById<SkillCategoryRow, SkillCategoryDocument>(
+      "skill_categories",
+      id,
+      mapSkillCategoryFromDb,
+      store.skillCategories
+    );
+    if (!existing) return null;
 
-    const existing = store.skillCategories[idx];
     const previousName = existing.name;
+    const order = data.display_order ?? data.order ?? existing.display_order;
     const updated: SkillCategoryDocument = {
       ...existing,
       ...data,
-      display_order: data.display_order ?? data.order ?? existing.display_order,
-      order: data.display_order ?? data.order ?? existing.order,
+      display_order: order,
+      order,
       updatedAt: new Date(),
     };
-    store.skillCategories[idx] = updated;
 
-    // If category name changed, cascade update to skills referencing the old category name
+    const idx = store.skillCategories.findIndex((c) => c.id === id || c._id === id);
+    if (idx !== -1) store.skillCategories[idx] = updated;
+
     if (data.name && data.name !== previousName) {
       for (const skill of store.skills) {
-        if (skill.category === previousName) {
-          skill.category = data.name;
-        }
+        if (skill.category === previousName) skill.category = data.name;
       }
     }
 
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const dbPayload = mapSkillCategoryToDb(updated);
-      await supabase.from("skill_categories").update(dbPayload).eq("id", id);
+    if (isNeonConfigured()) {
+      await neonUpdateBy("skill_categories", "id", id, mapSkillCategoryToDb(updated));
       if (data.name && data.name !== previousName) {
-        await supabase.from("skills").update({ category: data.name }).eq("category", previousName);
+        await neonUpdateBy("skills", "category", previousName, { category: data.name });
       }
     }
+    invalidatePortfolioCache("skill-categories", "skills");
 
     await recordRevision({
       contentType: "skill" as any,
@@ -716,13 +799,18 @@ export async function deleteAdminSkillCategory(
   return withDatabaseErrorHandling(async () => {
     const store = getStore();
     if (!store.skillCategories) store.skillCategories = [...DEFAULT_SKILL_CATEGORIES];
-    const idx = store.skillCategories.findIndex((c) => c.id === id || c._id === id);
-    if (idx === -1) return { success: false, error: "Category not found" };
+    const existing = await fetchAdminById<SkillCategoryRow, SkillCategoryDocument>(
+      "skill_categories",
+      id,
+      mapSkillCategoryFromDb,
+      store.skillCategories
+    );
+    if (!existing) return { success: false, error: "Category not found" };
 
-    const existing = store.skillCategories[idx];
-
-    // Check if any active skills belong to this category (prevent orphaning skills)
-    const skillsInCategory = store.skills.filter((s) => s.category === existing.name && s.status !== "archived");
+    const allSkills = await getAdminSkills();
+    const skillsInCategory = allSkills.filter(
+      (s) => s.category === existing.name && s.status !== "archived"
+    );
     if (skillsInCategory.length > 0) {
       return {
         success: false,
@@ -730,12 +818,13 @@ export async function deleteAdminSkillCategory(
       };
     }
 
-    store.skillCategories.splice(idx, 1);
+    const idx = store.skillCategories.findIndex((c) => c.id === id || c._id === id);
+    if (idx !== -1) store.skillCategories.splice(idx, 1);
 
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      await supabase.from("skill_categories").delete().eq("id", id);
+    if (isNeonConfigured()) {
+      await neonDeleteBy("skill_categories", "id", id);
     }
+    invalidatePortfolioCache("skill-categories", "skills");
 
     await recordRevision({
       contentType: "skill" as any,
@@ -761,8 +850,8 @@ export async function updateSkillsPageSettings(
   actor: string
 ): Promise<SkillsPageSettings> {
   return withDatabaseErrorHandling(async () => {
-    const store = getStore();
-    const current = store.siteContent.skillsPageSettings || DEFAULT_SKILLS_PAGE_SETTINGS;
+    const existingSite = await getAdminSiteContent();
+    const current = existingSite?.skillsPageSettings || DEFAULT_SKILLS_PAGE_SETTINGS;
     const merged: SkillsPageSettings = {
       ...current,
       ...settings,
@@ -772,15 +861,17 @@ export async function updateSkillsPageSettings(
         ...(settings.approachBanner || {}),
       },
     };
+
+    const store = getStore();
     store.siteContent.skillsPageSettings = merged;
 
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      await supabase
-        .from("site_content")
-        .update({ skills_page_settings: merged, updated_at: new Date().toISOString() })
-        .eq("id", store.siteContent.id || "site_content_root");
+    if (isNeonConfigured()) {
+      await neonUpdateBy("site_content", "id", existingSite?.id || store.siteContent.id || "site_content_root", {
+        skills_page_settings: merged,
+        updated_at: new Date().toISOString(),
+      });
     }
+    invalidatePortfolioCache("site-content");
 
     await logAdminActivity({
       event: "update_skills_page_settings" as any,
@@ -800,27 +891,23 @@ export async function updateSkillsPageSettings(
 
 export async function getAdminExperience(): Promise<ExperienceDocument[]> {
   return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const { data, error } = await supabase
-        .from("experiences")
-        .select("*")
-        .order("start_date", { ascending: false })
-        .order("created_at", { ascending: false });
-      if (!error && data && data.length > 0) {
-        return data.map(mapExperienceFromDb);
+    if (isNeonConfigured()) {
+      try {
+        const rows = await neonQuery<ExperienceRow>(
+          "SELECT * FROM public.experiences ORDER BY start_date DESC, created_at DESC"
+        );
+        if (rows.length > 0) return rows.map(mapExperienceFromDb);
+      } catch (error) {
+        console.warn("[Neon] getAdminExperience error:", error);
       }
     }
-    const store = getStore();
-    return store.experience
-      .slice()
-      .sort((a, b) => {
-        const timeA = parseDateForSort(a.startDate);
-        const timeB = parseDateForSort(b.startDate);
-        if (timeB !== timeA) return timeB - timeA;
-        return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
-      });
-  }, "Failed to retrieve experience items");
+    return [...getStore().experience].sort((a, b) => {
+      const timeA = parseDateForSort(a.startDate);
+      const timeB = parseDateForSort(b.startDate);
+      if (timeB !== timeA) return timeB - timeA;
+      return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+    });
+  }, "Failed to retrieve experience entries");
 }
 
 export async function createAdminExperience(
@@ -831,21 +918,17 @@ export async function createAdminExperience(
     const store = getStore();
     const id = generateId("exp");
     const now = new Date();
-
-    const doc: ExperienceDocument = {
-      ...data,
-      id,
-      _id: id,
-      createdAt: now,
-      updatedAt: now,
-    };
+    const doc: ExperienceDocument = { ...data, id, _id: id, createdAt: now, updatedAt: now };
     store.experience.push(doc);
 
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const dbPayload = mapExperienceToDb(doc);
-      await supabase.from("experiences").insert({ id, ...dbPayload });
+    if (isNeonConfigured()) {
+      await neonInsert("experiences", {
+        id,
+        created_at: now.toISOString(),
+        ...mapExperienceToDb(doc),
+      });
     }
+    invalidatePortfolioCache("experience");
 
     await recordRevision({
       contentType: "experience",
@@ -873,22 +956,22 @@ export async function updateAdminExperience(
 ): Promise<ExperienceDocument | null> {
   return withDatabaseErrorHandling(async () => {
     const store = getStore();
+    const existing = await fetchAdminById<ExperienceRow, ExperienceDocument>(
+      "experiences",
+      id,
+      mapExperienceFromDb,
+      store.experience
+    );
+    if (!existing) return null;
+
+    const updated: ExperienceDocument = { ...existing, ...data, updatedAt: new Date() };
     const idx = store.experience.findIndex((e) => e.id === id || e._id === id);
-    if (idx === -1) return null;
+    if (idx !== -1) store.experience[idx] = updated;
 
-    const existing = store.experience[idx];
-    const updated: ExperienceDocument = {
-      ...existing,
-      ...data,
-      updatedAt: new Date(),
-    };
-    store.experience[idx] = updated;
-
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const dbPayload = mapExperienceToDb(updated);
-      await supabase.from("experiences").update(dbPayload).eq("id", id);
+    if (isNeonConfigured()) {
+      await neonUpdateBy("experiences", "id", id, mapExperienceToDb(updated));
     }
+    invalidatePortfolioCache("experience");
 
     await recordRevision({
       contentType: "experience",
@@ -913,16 +996,21 @@ export async function updateAdminExperience(
 export async function deleteAdminExperience(id: string, actor: string): Promise<boolean> {
   return withDatabaseErrorHandling(async () => {
     const store = getStore();
+    const existing = await fetchAdminById<ExperienceRow, ExperienceDocument>(
+      "experiences",
+      id,
+      mapExperienceFromDb,
+      store.experience
+    );
+    if (!existing) return false;
+
     const idx = store.experience.findIndex((e) => e.id === id || e._id === id);
-    if (idx === -1) return false;
+    if (idx !== -1) store.experience.splice(idx, 1);
 
-    const existing = store.experience[idx];
-    store.experience.splice(idx, 1);
-
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      await supabase.from("experiences").delete().eq("id", id);
+    if (isNeonConfigured()) {
+      await neonDeleteBy("experiences", "id", id);
     }
+    invalidatePortfolioCache("experience");
 
     await recordRevision({
       contentType: "experience",
@@ -956,40 +1044,56 @@ export async function getAdminProjects(options?: {
 }): Promise<PaginatedResult<ProjectDocument>> {
   return withDatabaseErrorHandling(async () => {
     const { page, limit, skip } = sanitizePagination(options);
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      let query = supabase.from("projects").select("*", { count: "exact" }).order("order", { ascending: true });
-      if (options?.status) {
-        query = query.eq("status", options.status);
-      }
-      if (options?.featuredOnly) {
-        query = query.eq("featured", true);
-      }
-      if (options?.search) {
-        query = query.or(`title.ilike.%${options.search}%,short_description.ilike.%${options.search}%`);
-      }
-      query = query.range(skip, skip + limit - 1);
-      const { data, count, error } = await query;
-      if (!error && data) {
-        const total = count ?? data.length;
+    if (isNeonConfigured()) {
+      try {
+        const where: string[] = [];
+        const params: unknown[] = [];
+
+        if (options?.status) {
+          params.push(options.status);
+          where.push(`status = $${params.length}`);
+        }
+        if (options?.featuredOnly) {
+          where.push("featured = true");
+        }
+        if (options?.search) {
+          params.push(`%${options.search}%`);
+          where.push(
+            `(title ILIKE $${params.length} OR short_description ILIKE $${params.length})`
+          );
+        }
+
+        const whereSql = where.length > 0 ? `WHERE ${where.join(" AND ")}` : "";
+        const countRow = await neonQueryOne<{ count: string }>(
+          `SELECT COUNT(*) AS count FROM public.projects ${whereSql}`,
+          params
+        );
+        const total = Number(countRow?.count || 0);
+
+        const listParams = [...params, limit, skip];
+        const rows = await neonQuery<ProjectRow>(
+          `SELECT * FROM public.projects ${whereSql} ORDER BY COALESCE("order", display_order, 0) ASC LIMIT $${
+            params.length + 1
+          } OFFSET $${params.length + 2}`,
+          listParams
+        );
+
         return {
-          items: data.map(mapProjectFromDb),
+          items: rows.map(mapProjectFromDb),
           total,
           page,
           limit,
           totalPages: Math.ceil(total / limit) || 1,
         };
+      } catch (error) {
+        console.warn("[Neon] getAdminProjects error:", error);
       }
     }
 
     const store = getStore();
     let filtered = [...store.projects];
-    if (options?.status) {
-      filtered = filtered.filter((p) => p.status === options.status);
-    }
-    if (options?.featuredOnly) {
-      filtered = filtered.filter((p) => p.featured === true);
-    }
+    if (options?.status) filtered = filtered.filter((p) => p.status === options.status);
+    if (options?.featuredOnly) filtered = filtered.filter((p) => p.featured === true);
     if (options?.search) {
       const q = options.search.toLowerCase();
       filtered = filtered.filter(
@@ -1002,10 +1106,8 @@ export async function getAdminProjects(options?: {
     filtered.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
     const total = filtered.length;
-    const items = filtered.slice(skip, skip + limit);
-
     return {
-      items,
+      items: filtered.slice(skip, skip + limit),
       total,
       page,
       limit,
@@ -1015,17 +1117,10 @@ export async function getAdminProjects(options?: {
 }
 
 export async function getAdminProjectById(id: string): Promise<ProjectDocument | null> {
-  return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const { data, error } = await supabase.from("projects").select("*").eq("id", id).maybeSingle();
-      if (!error && data) {
-        return mapProjectFromDb(data);
-      }
-    }
-    const store = getStore();
-    return store.projects.find((p) => p.id === id || p._id === id) || null;
-  }, "Failed to retrieve project details");
+  return withDatabaseErrorHandling(
+    () => fetchAdminById<ProjectRow, ProjectDocument>("projects", id, mapProjectFromDb, getStore().projects),
+    "Failed to retrieve project details"
+  );
 }
 
 export async function createAdminProject(
@@ -1036,21 +1131,17 @@ export async function createAdminProject(
     const store = getStore();
     const id = generateId("proj");
     const now = new Date();
-
-    const doc: ProjectDocument = {
-      ...data,
-      id,
-      _id: id,
-      createdAt: now,
-      updatedAt: now,
-    };
+    const doc: ProjectDocument = { ...data, id, _id: id, createdAt: now, updatedAt: now };
     store.projects.push(doc);
 
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const dbPayload = mapProjectToDb(doc);
-      await supabase.from("projects").insert({ id, ...dbPayload });
+    if (isNeonConfigured()) {
+      await neonInsert("projects", {
+        id,
+        created_at: now.toISOString(),
+        ...mapProjectToDb(doc),
+      });
     }
+    invalidatePortfolioCache("projects");
 
     await recordRevision({
       contentType: "project",
@@ -1068,7 +1159,7 @@ export async function createAdminProject(
     });
 
     return doc;
-  }, "Failed to create project");
+  }, "Failed to create project case study");
 }
 
 export async function updateAdminProject(
@@ -1078,22 +1169,22 @@ export async function updateAdminProject(
 ): Promise<ProjectDocument | null> {
   return withDatabaseErrorHandling(async () => {
     const store = getStore();
+    const existing = await fetchAdminById<ProjectRow, ProjectDocument>(
+      "projects",
+      id,
+      mapProjectFromDb,
+      store.projects
+    );
+    if (!existing) return null;
+
+    const updated: ProjectDocument = { ...existing, ...data, updatedAt: new Date() };
     const idx = store.projects.findIndex((p) => p.id === id || p._id === id);
-    if (idx === -1) return null;
+    if (idx !== -1) store.projects[idx] = updated;
 
-    const existing = store.projects[idx];
-    const updated: ProjectDocument = {
-      ...existing,
-      ...data,
-      updatedAt: new Date(),
-    };
-    store.projects[idx] = updated;
-
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const dbPayload = mapProjectToDb(updated);
-      await supabase.from("projects").update(dbPayload).eq("id", id);
+    if (isNeonConfigured()) {
+      await neonUpdateBy("projects", "id", id, mapProjectToDb(updated));
     }
+    invalidatePortfolioCache("projects");
 
     await recordRevision({
       contentType: "project",
@@ -1112,22 +1203,27 @@ export async function updateAdminProject(
     });
 
     return updated;
-  }, "Failed to update project");
+  }, "Failed to update project case study");
 }
 
 export async function deleteAdminProject(id: string, actor: string): Promise<boolean> {
   return withDatabaseErrorHandling(async () => {
     const store = getStore();
+    const existing = await fetchAdminById<ProjectRow, ProjectDocument>(
+      "projects",
+      id,
+      mapProjectFromDb,
+      store.projects
+    );
+    if (!existing) return false;
+
     const idx = store.projects.findIndex((p) => p.id === id || p._id === id);
-    if (idx === -1) return false;
+    if (idx !== -1) store.projects.splice(idx, 1);
 
-    const existing = store.projects[idx];
-    store.projects.splice(idx, 1);
-
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      await supabase.from("projects").delete().eq("id", id);
+    if (isNeonConfigured()) {
+      await neonDeleteBy("projects", "id", id);
     }
+    invalidatePortfolioCache("projects");
 
     await recordRevision({
       contentType: "project",
@@ -1145,7 +1241,7 @@ export async function deleteAdminProject(id: string, actor: string): Promise<boo
     });
 
     return true;
-  }, "Failed to delete project");
+  }, "Failed to delete project case study");
 }
 
 // -----------------------------------------------------------------------------
@@ -1154,15 +1250,17 @@ export async function deleteAdminProject(id: string, actor: string): Promise<boo
 
 export async function getAdminAchievements(): Promise<AchievementDocument[]> {
   return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const { data, error } = await supabase.from("achievements").select("*").order("order", { ascending: true });
-      if (!error && data && data.length > 0) {
-        return data.map(mapAchievementFromDb);
+    if (isNeonConfigured()) {
+      try {
+        const rows = await neonQuery<AchievementRow>(
+          `SELECT * FROM public.achievements ORDER BY COALESCE("order", display_order, 0) ASC`
+        );
+        if (rows.length > 0) return rows.map(mapAchievementFromDb);
+      } catch (error) {
+        console.warn("[Neon] getAdminAchievements error:", error);
       }
     }
-    const store = getStore();
-    return store.achievements.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    return [...getStore().achievements].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   }, "Failed to retrieve achievements");
 }
 
@@ -1174,21 +1272,17 @@ export async function createAdminAchievement(
     const store = getStore();
     const id = generateId("ach");
     const now = new Date();
-
-    const doc: AchievementDocument = {
-      ...data,
-      id,
-      _id: id,
-      createdAt: now,
-      updatedAt: now,
-    };
+    const doc: AchievementDocument = { ...data, id, _id: id, createdAt: now, updatedAt: now };
     store.achievements.push(doc);
 
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const dbPayload = mapAchievementToDb(doc);
-      await supabase.from("achievements").insert({ id, ...dbPayload });
+    if (isNeonConfigured()) {
+      await neonInsert("achievements", {
+        id,
+        created_at: now.toISOString(),
+        ...mapAchievementToDb(doc),
+      });
     }
+    invalidatePortfolioCache("achievements");
 
     await recordRevision({
       contentType: "achievement",
@@ -1206,7 +1300,7 @@ export async function createAdminAchievement(
     });
 
     return doc;
-  }, "Failed to create achievement");
+  }, "Failed to create achievement record");
 }
 
 export async function updateAdminAchievement(
@@ -1216,22 +1310,22 @@ export async function updateAdminAchievement(
 ): Promise<AchievementDocument | null> {
   return withDatabaseErrorHandling(async () => {
     const store = getStore();
+    const existing = await fetchAdminById<AchievementRow, AchievementDocument>(
+      "achievements",
+      id,
+      mapAchievementFromDb,
+      store.achievements
+    );
+    if (!existing) return null;
+
+    const updated: AchievementDocument = { ...existing, ...data, updatedAt: new Date() };
     const idx = store.achievements.findIndex((a) => a.id === id || a._id === id);
-    if (idx === -1) return null;
+    if (idx !== -1) store.achievements[idx] = updated;
 
-    const existing = store.achievements[idx];
-    const updated: AchievementDocument = {
-      ...existing,
-      ...data,
-      updatedAt: new Date(),
-    };
-    store.achievements[idx] = updated;
-
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const dbPayload = mapAchievementToDb(updated);
-      await supabase.from("achievements").update(dbPayload).eq("id", id);
+    if (isNeonConfigured()) {
+      await neonUpdateBy("achievements", "id", id, mapAchievementToDb(updated));
     }
+    invalidatePortfolioCache("achievements");
 
     await recordRevision({
       contentType: "achievement",
@@ -1250,22 +1344,27 @@ export async function updateAdminAchievement(
     });
 
     return updated;
-  }, "Failed to update achievement");
+  }, "Failed to update achievement record");
 }
 
 export async function deleteAdminAchievement(id: string, actor: string): Promise<boolean> {
   return withDatabaseErrorHandling(async () => {
     const store = getStore();
+    const existing = await fetchAdminById<AchievementRow, AchievementDocument>(
+      "achievements",
+      id,
+      mapAchievementFromDb,
+      store.achievements
+    );
+    if (!existing) return false;
+
     const idx = store.achievements.findIndex((a) => a.id === id || a._id === id);
-    if (idx === -1) return false;
+    if (idx !== -1) store.achievements.splice(idx, 1);
 
-    const existing = store.achievements[idx];
-    store.achievements.splice(idx, 1);
-
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      await supabase.from("achievements").delete().eq("id", id);
+    if (isNeonConfigured()) {
+      await neonDeleteBy("achievements", "id", id);
     }
+    invalidatePortfolioCache("achievements");
 
     await recordRevision({
       contentType: "achievement",
@@ -1283,7 +1382,7 @@ export async function deleteAdminAchievement(id: string, actor: string): Promise
     });
 
     return true;
-  }, "Failed to delete achievement");
+  }, "Failed to delete achievement record");
 }
 
 // -----------------------------------------------------------------------------
@@ -1292,19 +1391,17 @@ export async function deleteAdminAchievement(id: string, actor: string): Promise
 
 export async function getAdminCertifications(): Promise<CertificationDocument[]> {
   return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const { data, error } = await supabase
-        .from("certifications")
-        .select("*")
-        .order("issue_date", { ascending: false })
-        .order("created_at", { ascending: false });
-      if (!error && data && data.length > 0) {
-        return data.map(mapCertificationFromDb);
+    if (isNeonConfigured()) {
+      try {
+        const rows = await neonQuery<CertificationRow>(
+          "SELECT * FROM public.certifications ORDER BY issue_date DESC NULLS LAST, created_at DESC"
+        );
+        if (rows.length > 0) return rows.map(mapCertificationFromDb);
+      } catch (error) {
+        console.warn("[Neon] getAdminCertifications error:", error);
       }
     }
-    const store = getStore();
-    return [...store.certifications].sort((a, b) => {
+    return [...getStore().certifications].sort((a, b) => {
       const dateA = parseDateForSort(a.issueDate || a.date);
       const dateB = parseDateForSort(b.issueDate || b.date);
       if (dateB !== dateA) return dateB - dateA;
@@ -1323,21 +1420,17 @@ export async function createAdminCertification(
     const store = getStore();
     const id = generateId("cert");
     const now = new Date();
-
-    const doc: CertificationDocument = {
-      ...data,
-      id,
-      _id: id,
-      createdAt: now,
-      updatedAt: now,
-    };
+    const doc: CertificationDocument = { ...data, id, _id: id, createdAt: now, updatedAt: now };
     store.certifications.push(doc);
 
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const dbPayload = mapCertificationToDb(doc);
-      await supabase.from("certifications").insert({ id, ...dbPayload });
+    if (isNeonConfigured()) {
+      await neonInsert("certifications", {
+        id,
+        created_at: now.toISOString(),
+        ...mapCertificationToDb(doc),
+      });
     }
+    invalidatePortfolioCache("certifications");
 
     await recordRevision({
       contentType: "certification",
@@ -1351,11 +1444,11 @@ export async function createAdminCertification(
       category: "content",
       status: "success",
       actor,
-      details: { name: doc.name, issuer: doc.issuer },
+      details: { name: doc.name },
     });
 
     return doc;
-  }, "Failed to create certification");
+  }, "Failed to create certification record");
 }
 
 export async function updateAdminCertification(
@@ -1365,22 +1458,22 @@ export async function updateAdminCertification(
 ): Promise<CertificationDocument | null> {
   return withDatabaseErrorHandling(async () => {
     const store = getStore();
+    const existing = await fetchAdminById<CertificationRow, CertificationDocument>(
+      "certifications",
+      id,
+      mapCertificationFromDb,
+      store.certifications
+    );
+    if (!existing) return null;
+
+    const updated: CertificationDocument = { ...existing, ...data, updatedAt: new Date() };
     const idx = store.certifications.findIndex((c) => c.id === id || c._id === id);
-    if (idx === -1) return null;
+    if (idx !== -1) store.certifications[idx] = updated;
 
-    const existing = store.certifications[idx];
-    const updated: CertificationDocument = {
-      ...existing,
-      ...data,
-      updatedAt: new Date(),
-    };
-    store.certifications[idx] = updated;
-
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const dbPayload = mapCertificationToDb(updated);
-      await supabase.from("certifications").update(dbPayload).eq("id", id);
+    if (isNeonConfigured()) {
+      await neonUpdateBy("certifications", "id", id, mapCertificationToDb(updated));
     }
+    invalidatePortfolioCache("certifications");
 
     await recordRevision({
       contentType: "certification",
@@ -1399,22 +1492,27 @@ export async function updateAdminCertification(
     });
 
     return updated;
-  }, "Failed to update certification");
+  }, "Failed to update certification record");
 }
 
 export async function deleteAdminCertification(id: string, actor: string): Promise<boolean> {
   return withDatabaseErrorHandling(async () => {
     const store = getStore();
+    const existing = await fetchAdminById<CertificationRow, CertificationDocument>(
+      "certifications",
+      id,
+      mapCertificationFromDb,
+      store.certifications
+    );
+    if (!existing) return false;
+
     const idx = store.certifications.findIndex((c) => c.id === id || c._id === id);
-    if (idx === -1) return false;
+    if (idx !== -1) store.certifications.splice(idx, 1);
 
-    const existing = store.certifications[idx];
-    store.certifications.splice(idx, 1);
-
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      await supabase.from("certifications").delete().eq("id", id);
+    if (isNeonConfigured()) {
+      await neonDeleteBy("certifications", "id", id);
     }
+    invalidatePortfolioCache("certifications");
 
     await recordRevision({
       contentType: "certification",
@@ -1432,7 +1530,7 @@ export async function deleteAdminCertification(id: string, actor: string): Promi
     });
 
     return true;
-  }, "Failed to delete certification");
+  }, "Failed to delete certification record");
 }
 
 // -----------------------------------------------------------------------------
@@ -1441,15 +1539,17 @@ export async function deleteAdminCertification(id: string, actor: string): Promi
 
 export async function getAdminMetrics(): Promise<MetricDocument[]> {
   return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const { data, error } = await supabase.from("metrics").select("*").order("order", { ascending: true });
-      if (!error && data && data.length > 0) {
-        return data.map(mapMetricFromDb);
+    if (isNeonConfigured()) {
+      try {
+        const rows = await neonQuery<MetricRow>(
+          `SELECT * FROM public.metrics ORDER BY COALESCE("order", display_order, 0) ASC`
+        );
+        if (rows.length > 0) return rows.map(mapMetricFromDb);
+      } catch (error) {
+        console.warn("[Neon] getAdminMetrics error:", error);
       }
     }
-    const store = getStore();
-    return store.metrics.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    return [...getStore().metrics].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   }, "Failed to retrieve metrics");
 }
 
@@ -1461,21 +1561,13 @@ export async function createAdminMetric(
     const store = getStore();
     const id = generateId("met");
     const now = new Date();
-
-    const doc: MetricDocument = {
-      ...data,
-      id,
-      _id: id,
-      createdAt: now,
-      updatedAt: now,
-    };
+    const doc: MetricDocument = { ...data, id, _id: id, createdAt: now, updatedAt: now };
     store.metrics.push(doc);
 
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const dbPayload = mapMetricToDb(doc);
-      await supabase.from("metrics").insert({ id, ...dbPayload });
+    if (isNeonConfigured()) {
+      await neonInsert("metrics", { id, created_at: now.toISOString(), ...mapMetricToDb(doc) });
     }
+    invalidatePortfolioCache("metrics");
 
     await recordRevision({
       contentType: "metric",
@@ -1503,22 +1595,22 @@ export async function updateAdminMetric(
 ): Promise<MetricDocument | null> {
   return withDatabaseErrorHandling(async () => {
     const store = getStore();
+    const existing = await fetchAdminById<MetricRow, MetricDocument>(
+      "metrics",
+      id,
+      mapMetricFromDb,
+      store.metrics
+    );
+    if (!existing) return null;
+
+    const updated: MetricDocument = { ...existing, ...data, updatedAt: new Date() };
     const idx = store.metrics.findIndex((m) => m.id === id || m._id === id);
-    if (idx === -1) return null;
+    if (idx !== -1) store.metrics[idx] = updated;
 
-    const existing = store.metrics[idx];
-    const updated: MetricDocument = {
-      ...existing,
-      ...data,
-      updatedAt: new Date(),
-    };
-    store.metrics[idx] = updated;
-
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const dbPayload = mapMetricToDb(updated);
-      await supabase.from("metrics").update(dbPayload).eq("id", id);
+    if (isNeonConfigured()) {
+      await neonUpdateBy("metrics", "id", id, mapMetricToDb(updated));
     }
+    invalidatePortfolioCache("metrics");
 
     await recordRevision({
       contentType: "metric",
@@ -1543,16 +1635,21 @@ export async function updateAdminMetric(
 export async function deleteAdminMetric(id: string, actor: string): Promise<boolean> {
   return withDatabaseErrorHandling(async () => {
     const store = getStore();
+    const existing = await fetchAdminById<MetricRow, MetricDocument>(
+      "metrics",
+      id,
+      mapMetricFromDb,
+      store.metrics
+    );
+    if (!existing) return false;
+
     const idx = store.metrics.findIndex((m) => m.id === id || m._id === id);
-    if (idx === -1) return false;
+    if (idx !== -1) store.metrics.splice(idx, 1);
 
-    const existing = store.metrics[idx];
-    store.metrics.splice(idx, 1);
-
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      await supabase.from("metrics").delete().eq("id", id);
+    if (isNeonConfigured()) {
+      await neonDeleteBy("metrics", "id", id);
     }
+    invalidatePortfolioCache("metrics");
 
     await recordRevision({
       contentType: "metric",
@@ -1578,43 +1675,40 @@ export async function deleteAdminMetric(id: string, actor: string): Promise<bool
 // -----------------------------------------------------------------------------
 
 export async function getAdminContactSettings(): Promise<ContactSettingsDocument | null> {
-  return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const { data, error } = await supabase.from("contact_settings").select("*").limit(1).maybeSingle();
-      if (!error && data) {
-        return mapContactSettingsFromDb(data);
-      }
-    }
-    const store = getStore();
-    return store.contactSettings || null;
-  }, "Failed to retrieve contact settings");
+  return withDatabaseErrorHandling(
+    () =>
+      fetchAdminSingleton<ContactSettingsRow, ContactSettingsDocument>(
+        "contact_settings",
+        mapContactSettingsFromDb,
+        () => getStore().contactSettings || null
+      ),
+    "Failed to retrieve contact settings"
+  );
 }
 
 export async function updateAdminContactSettings(
-  data: Omit<ContactSettingsDocument, "_id" | "id" | "createdAt" | "updatedAt">,
+  data: Partial<Omit<ContactSettingsDocument, "_id" | "id" | "createdAt" | "updatedAt">>,
   actor: string
-): Promise<ContactSettingsDocument> {
+): Promise<ContactSettingsDocument | null> {
   return withDatabaseErrorHandling(async () => {
     const store = getStore();
-    const existing = store.contactSettings;
-    const now = new Date();
-
+    const existing = (await getAdminContactSettings()) || store.contactSettings;
     const updated: ContactSettingsDocument = {
       ...existing,
       ...data,
-      id: existing?.id || "contact_settings_root",
-      _id: existing?._id || "contact_settings_root",
-      createdAt: existing?.createdAt || now,
-      updatedAt: now,
+      id: existing.id || "contact_settings_root",
+      _id: existing._id || "contact_settings_root",
+      updatedAt: new Date(),
     };
     store.contactSettings = updated;
 
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const dbPayload = mapContactSettingsToDb(updated);
-      await supabase.from("contact_settings").upsert({ id: updated.id, ...dbPayload });
+    if (isNeonConfigured()) {
+      await neonUpsert("contact_settings", {
+        id: updated.id,
+        ...mapContactSettingsToDb(updated),
+      });
     }
+    invalidatePortfolioCache("contact-settings");
 
     await recordRevision({
       contentType: "contact_settings",
@@ -1629,7 +1723,7 @@ export async function updateAdminContactSettings(
       category: "content",
       status: "success",
       actor,
-      details: { fields: Object.keys(data) },
+      details: { email: updated.email },
     });
 
     return updated;
@@ -1642,15 +1736,19 @@ export async function updateAdminContactSettings(
 
 export async function getAdminResumes(): Promise<ResumeMetadataDocument[]> {
   return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const { data, error } = await supabase.from("resumes").select("*").order("uploaded_at", { ascending: false });
-      if (!error && data && data.length > 0) {
-        return data.map(mapResumeFromDb);
+    if (isNeonConfigured()) {
+      try {
+        const rows = await neonQuery<ResumeRow>(
+          "SELECT * FROM public.resumes ORDER BY uploaded_at DESC NULLS LAST, created_at DESC"
+        );
+        if (rows.length > 0) return rows.map(mapResumeFromDb);
+      } catch (error) {
+        console.warn("[Neon] getAdminResumes error:", error);
       }
     }
-    const store = getStore();
-    return store.resumes.sort((a, b) => new Date(b.uploadTimestamp).getTime() - new Date(a.uploadTimestamp).getTime());
+    return [...getStore().resumes].sort(
+      (a, b) => new Date(b.uploadTimestamp).getTime() - new Date(a.uploadTimestamp).getTime()
+    );
   }, "Failed to retrieve resumes");
 }
 
@@ -1669,9 +1767,8 @@ export async function createAdminResume(
       store.resumes.forEach((r) => {
         r.active = false;
       });
-      const supabase = getSupabaseAdmin();
-      if (supabase) {
-        await supabase.from("resumes").update({ active: false }).neq("id", id);
+      if (isNeonConfigured()) {
+        await neonQuery("UPDATE public.resumes SET active = false WHERE id <> $1", [id]);
       }
     }
 
@@ -1685,11 +1782,10 @@ export async function createAdminResume(
     };
     store.resumes.unshift(doc);
 
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const dbPayload = mapResumeToDb(doc);
-      await supabase.from("resumes").insert({ id, ...dbPayload });
+    if (isNeonConfigured()) {
+      await neonInsert("resumes", { id, created_at: now.toISOString(), ...mapResumeToDb(doc) });
     }
+    invalidatePortfolioCache("resumes");
 
     await recordRevision({
       contentType: "resume",
@@ -1717,32 +1813,31 @@ export async function updateAdminResume(
 ): Promise<ResumeMetadataDocument | null> {
   return withDatabaseErrorHandling(async () => {
     const store = getStore();
-    const idx = store.resumes.findIndex((r) => r.id === id || r._id === id);
-    if (idx === -1) return null;
+    const existing = await fetchAdminById<ResumeRow, ResumeMetadataDocument>(
+      "resumes",
+      id,
+      mapResumeFromDb,
+      store.resumes
+    );
+    if (!existing) return null;
 
     if (data.active) {
       store.resumes.forEach((r) => {
         if (r.id !== id && r._id !== id) r.active = false;
       });
-      const supabase = getSupabaseAdmin();
-      if (supabase) {
-        await supabase.from("resumes").update({ active: false }).neq("id", id);
+      if (isNeonConfigured()) {
+        await neonQuery("UPDATE public.resumes SET active = false WHERE id <> $1", [id]);
       }
     }
 
-    const existing = store.resumes[idx];
-    const updated: ResumeMetadataDocument = {
-      ...existing,
-      ...data,
-      updatedAt: new Date(),
-    };
-    store.resumes[idx] = updated;
+    const updated: ResumeMetadataDocument = { ...existing, ...data, updatedAt: new Date() };
+    const idx = store.resumes.findIndex((r) => r.id === id || r._id === id);
+    if (idx !== -1) store.resumes[idx] = updated;
 
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const dbPayload = mapResumeToDb(updated);
-      await supabase.from("resumes").update(dbPayload).eq("id", id);
+    if (isNeonConfigured()) {
+      await neonUpdateBy("resumes", "id", id, mapResumeToDb(updated));
     }
+    invalidatePortfolioCache("resumes");
 
     await recordRevision({
       contentType: "resume",
@@ -1767,10 +1862,14 @@ export async function updateAdminResume(
 export async function deleteAdminResume(id: string, actor: string): Promise<boolean> {
   return withDatabaseErrorHandling(async () => {
     const store = getStore();
-    const idx = store.resumes.findIndex((r) => r.id === id || r._id === id);
-    if (idx === -1) return false;
+    const existing = await fetchAdminById<ResumeRow, ResumeMetadataDocument>(
+      "resumes",
+      id,
+      mapResumeFromDb,
+      store.resumes
+    );
+    if (!existing) return false;
 
-    const existing = store.resumes[idx];
     if (existing.storageUrl) {
       try {
         await deleteBlob(existing.storageUrl);
@@ -1779,12 +1878,13 @@ export async function deleteAdminResume(id: string, actor: string): Promise<bool
       }
     }
 
-    store.resumes.splice(idx, 1);
+    const idx = store.resumes.findIndex((r) => r.id === id || r._id === id);
+    if (idx !== -1) store.resumes.splice(idx, 1);
 
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      await supabase.from("resumes").delete().eq("id", id);
+    if (isNeonConfigured()) {
+      await neonDeleteBy("resumes", "id", id);
     }
+    invalidatePortfolioCache("resumes");
 
     await recordRevision({
       contentType: "resume",
@@ -1811,16 +1911,18 @@ export async function deleteAdminResume(id: string, actor: string): Promise<bool
 
 export async function getAdminMedia(): Promise<MediaMetadataDocument[]> {
   return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const { data, error } = await supabase.from("media").select("*").order("created_at", { ascending: false });
-      if (!error && data && data.length > 0) {
-        return data.map(mapMediaFromDb);
+    if (isNeonConfigured()) {
+      try {
+        const rows = await neonQuery<MediaRow>(
+          "SELECT * FROM public.media ORDER BY created_at DESC"
+        );
+        if (rows.length > 0) return rows.map(mapMediaFromDb);
+      } catch (error) {
+        console.warn("[Neon] getAdminMedia error:", error);
       }
     }
-    const store = getStore();
-    return store.media;
-  }, "Failed to retrieve media library");
+    return [...getStore().media];
+  }, "Failed to retrieve media assets");
 }
 
 export async function createAdminMedia(
@@ -1831,20 +1933,11 @@ export async function createAdminMedia(
     const store = getStore();
     const id = generateId("med");
     const now = new Date();
-
-    const doc: MediaMetadataDocument = {
-      ...data,
-      id,
-      _id: id,
-      createdAt: now,
-      updatedAt: now,
-    };
+    const doc: MediaMetadataDocument = { ...data, id, _id: id, createdAt: now, updatedAt: now };
     store.media.unshift(doc);
 
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const dbPayload = mapMediaToDb(doc);
-      await supabase.from("media").insert({ id, ...dbPayload });
+    if (isNeonConfigured()) {
+      await neonInsert("media", { id, created_at: now.toISOString(), ...mapMediaToDb(doc) });
     }
 
     await logAdminActivity({
@@ -1863,16 +1956,20 @@ export async function createAdminMediaWithAssociation(
   data: Omit<MediaMetadataDocument, "_id" | "id" | "createdAt" | "updatedAt">,
   actor: string
 ): Promise<MediaMetadataDocument> {
-  return await createAdminMedia(data, actor);
+  return createAdminMedia(data, actor);
 }
 
 export async function deleteAdminMedia(id: string, actor: string): Promise<boolean> {
   return withDatabaseErrorHandling(async () => {
     const store = getStore();
-    const idx = store.media.findIndex((m) => m.id === id || m._id === id);
-    if (idx === -1) return false;
+    const existing = await fetchAdminById<MediaRow, MediaMetadataDocument>(
+      "media",
+      id,
+      mapMediaFromDb,
+      store.media
+    );
+    if (!existing) return false;
 
-    const existing = store.media[idx];
     if (existing.storageKey) {
       try {
         await deleteBlob(existing.storageKey);
@@ -1881,11 +1978,11 @@ export async function deleteAdminMedia(id: string, actor: string): Promise<boole
       }
     }
 
-    store.media.splice(idx, 1);
+    const idx = store.media.findIndex((m) => m.id === id || m._id === id);
+    if (idx !== -1) store.media.splice(idx, 1);
 
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      await supabase.from("media").delete().eq("id", id);
+    if (isNeonConfigured()) {
+      await neonDeleteBy("media", "id", id);
     }
 
     await logAdminActivity({
@@ -1905,43 +2002,32 @@ export async function deleteAdminMedia(id: string, actor: string): Promise<boole
 // -----------------------------------------------------------------------------
 
 export async function getAdminSeo(): Promise<SeoMetadataDocument | null> {
-  return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const { data, error } = await supabase.from("seo").select("*").limit(1).maybeSingle();
-      if (!error && data) {
-        return mapSeoFromDb(data);
-      }
-    }
-    const store = getStore();
-    return store.seo || null;
-  }, "Failed to retrieve SEO configuration");
+  return withDatabaseErrorHandling(
+    () => fetchAdminSingleton<SeoRow, SeoMetadataDocument>("seo", mapSeoFromDb, () => getStore().seo || null),
+    "Failed to retrieve SEO metadata"
+  );
 }
 
 export async function updateAdminSeo(
-  data: Omit<SeoMetadataDocument, "_id" | "id" | "createdAt" | "updatedAt">,
+  data: Partial<Omit<SeoMetadataDocument, "_id" | "id" | "createdAt" | "updatedAt">>,
   actor: string
-): Promise<SeoMetadataDocument> {
+): Promise<SeoMetadataDocument | null> {
   return withDatabaseErrorHandling(async () => {
     const store = getStore();
-    const existing = store.seo;
-    const now = new Date();
-
+    const existing = (await getAdminSeo()) || store.seo;
     const updated: SeoMetadataDocument = {
       ...existing,
       ...data,
-      id: existing?.id || "seo_root",
-      _id: existing?._id || "seo_root",
-      createdAt: existing?.createdAt || now,
-      updatedAt: now,
+      id: existing.id || "seo_root",
+      _id: existing._id || "seo_root",
+      updatedAt: new Date(),
     };
     store.seo = updated;
 
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const dbPayload = mapSeoToDb(updated);
-      await supabase.from("seo").upsert({ id: updated.id, ...dbPayload });
+    if (isNeonConfigured()) {
+      await neonUpsert("seo", { id: updated.id, ...mapSeoToDb(updated) });
     }
+    invalidatePortfolioCache("seo");
 
     await recordRevision({
       contentType: "seo",
@@ -1956,29 +2042,27 @@ export async function updateAdminSeo(
       category: "content",
       status: "success",
       actor,
-      details: { fields: Object.keys(data) },
+      details: { title: updated.title },
     });
 
     return updated;
-  }, "Failed to update SEO configuration");
+  }, "Failed to update SEO metadata");
 }
 
 // -----------------------------------------------------------------------------
-// 14. SITE CONTENT
+// 14. SITE CONTENT & SECTION CONFIGURATION
 // -----------------------------------------------------------------------------
 
 export async function getAdminSiteContent(): Promise<SiteContentDocument | null> {
-  return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const { data, error } = await supabase.from("site_content").select("*").limit(1).maybeSingle();
-      if (!error && data) {
-        return mapSiteContentFromDb(data);
-      }
-    }
-    const store = getStore();
-    return store.siteContent || null;
-  }, "Failed to retrieve site content elements");
+  return withDatabaseErrorHandling(
+    () =>
+      fetchAdminSingleton<SiteContentRow, SiteContentDocument>(
+        "site_content",
+        mapSiteContentFromDb,
+        () => getStore().siteContent || null
+      ),
+    "Failed to retrieve site content elements"
+  );
 }
 
 export async function updateAdminSiteContent(
@@ -1987,9 +2071,8 @@ export async function updateAdminSiteContent(
 ): Promise<SiteContentDocument> {
   return withDatabaseErrorHandling(async () => {
     const store = getStore();
-    const existing = store.siteContent;
+    const existing = (await getAdminSiteContent()) || store.siteContent;
     const now = new Date();
-
     const updated: SiteContentDocument = {
       ...existing,
       ...data,
@@ -2000,11 +2083,10 @@ export async function updateAdminSiteContent(
     };
     store.siteContent = updated;
 
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const dbPayload = mapSiteContentToDb(updated);
-      await supabase.from("site_content").upsert({ id: updated.id, ...dbPayload });
+    if (isNeonConfigured()) {
+      await neonUpsert("site_content", { id: updated.id, ...mapSiteContentToDb(updated) });
     }
+    invalidatePortfolioCache("site-content");
 
     await recordRevision({
       contentType: "site_content",
@@ -2026,12 +2108,43 @@ export async function updateAdminSiteContent(
   }, "Failed to update site content");
 }
 
+async function updateSiteContentSection(
+  patch: Partial<Omit<SiteContentDocument, "_id" | "id" | "createdAt" | "updatedAt">>,
+  actor: string
+): Promise<SiteContentDocument> {
+  const current = await getAdminSiteContent();
+  return updateAdminSiteContent(
+    {
+      footerText:
+        current?.footerText || "Designed & engineered with Next.js 15, React 19, and PostgreSQL.",
+      copyright:
+        current?.copyright || `© ${new Date().getFullYear()} Siddharth Varpe. All rights reserved.`,
+      globalCta: current?.globalCta || {
+        headline: "Have an architectural challenge or founding opportunity?",
+        subheadline: "Let's connect and discuss building resilient systems together.",
+        buttonLabel: "Initiate Conversation",
+        buttonDestination: "#contact",
+      },
+      loadingMessage: current?.loadingMessage,
+      emptyStateMessage: current?.emptyStateMessage,
+      notFoundMessage: current?.notFoundMessage,
+      pageHeroes: current?.pageHeroes || DEFAULT_PAGE_HEROES,
+      featuredSection: current?.featuredSection || DEFAULT_FEATURED_SECTION,
+      technicalTaxonomy: current?.technicalTaxonomy || DEFAULT_TECHNICAL_TAXONOMY,
+      distinctionsSection: current?.distinctionsSection || DEFAULT_DISTINCTIONS_SECTION,
+      opportunitiesSection: current?.opportunitiesSection || DEFAULT_OPPORTUNITIES_SECTION,
+      footerSection: current?.footerSection || DEFAULT_FOOTER_SECTION,
+      aboutSection: current?.aboutSection || DEFAULT_ABOUT_SECTION,
+      skillsPageSettings: current?.skillsPageSettings || DEFAULT_SKILLS_PAGE_SETTINGS,
+      ...patch,
+    },
+    actor
+  );
+}
+
 export async function getAdminPageHeroes(): Promise<Record<string, PageHeroConfig>> {
   const siteContent = await getAdminSiteContent();
-  return {
-    ...DEFAULT_PAGE_HEROES,
-    ...(siteContent?.pageHeroes || {}),
-  };
+  return { ...DEFAULT_PAGE_HEROES, ...(siteContent?.pageHeroes || {}) };
 }
 
 export async function updateAdminPageHero(
@@ -2041,40 +2154,11 @@ export async function updateAdminPageHero(
 ): Promise<PageHeroConfig> {
   return withDatabaseErrorHandling(async () => {
     const siteContent = await getAdminSiteContent();
-    const existingHeroes = siteContent?.pageHeroes || { ...DEFAULT_PAGE_HEROES };
     const updatedHeroes = {
-      ...existingHeroes,
-      [pageKey]: {
-        ...heroConfig,
-        pageKey,
-      },
+      ...(siteContent?.pageHeroes || DEFAULT_PAGE_HEROES),
+      [pageKey]: { ...heroConfig, pageKey },
     };
-
-    await updateAdminSiteContent(
-      {
-        footerText: siteContent?.footerText || "Designed & engineered with Next.js 15, React 19, and PostgreSQL.",
-        copyright: siteContent?.copyright || `© ${new Date().getFullYear()} Siddharth Varpe. All rights reserved.`,
-        globalCta: siteContent?.globalCta || {
-          headline: "Have an architectural challenge or founding opportunity?",
-          subheadline: "Let's connect and discuss building resilient systems together.",
-          buttonLabel: "Initiate Conversation",
-          buttonDestination: "#contact",
-        },
-        loadingMessage: siteContent?.loadingMessage,
-        emptyStateMessage: siteContent?.emptyStateMessage,
-        notFoundMessage: siteContent?.notFoundMessage,
-        pageHeroes: updatedHeroes,
-        featuredSection: siteContent?.featuredSection || DEFAULT_FEATURED_SECTION,
-        technicalTaxonomy: siteContent?.technicalTaxonomy || DEFAULT_TECHNICAL_TAXONOMY,
-        distinctionsSection: siteContent?.distinctionsSection || DEFAULT_DISTINCTIONS_SECTION,
-        opportunitiesSection: siteContent?.opportunitiesSection || DEFAULT_OPPORTUNITIES_SECTION,
-        footerSection: siteContent?.footerSection || DEFAULT_FOOTER_SECTION,
-        aboutSection: siteContent?.aboutSection || DEFAULT_ABOUT_SECTION,
-        skillsPageSettings: siteContent?.skillsPageSettings || DEFAULT_SKILLS_PAGE_SETTINGS,
-      },
-      actor
-    );
-
+    await updateSiteContentSection({ pageHeroes: updatedHeroes }, actor);
     return updatedHeroes[pageKey];
   }, `Failed to update page hero for ${pageKey}`);
 }
@@ -2089,44 +2173,14 @@ export async function updateAdminFeaturedSection(
   actor: string
 ): Promise<FeaturedSectionConfig> {
   return withDatabaseErrorHandling(async () => {
-    const siteContent = await getAdminSiteContent();
-
-    await updateAdminSiteContent(
-      {
-        footerText: siteContent?.footerText || "Designed & engineered with Next.js 15, React 19, and PostgreSQL.",
-        copyright: siteContent?.copyright || `© ${new Date().getFullYear()} Siddharth Varpe. All rights reserved.`,
-        globalCta: siteContent?.globalCta || {
-          headline: "Have an architectural challenge or founding opportunity?",
-          subheadline: "Let's connect and discuss building resilient systems together.",
-          buttonLabel: "Initiate Conversation",
-          buttonDestination: "#contact",
-        },
-        loadingMessage: siteContent?.loadingMessage,
-        emptyStateMessage: siteContent?.emptyStateMessage,
-        notFoundMessage: siteContent?.notFoundMessage,
-        pageHeroes: siteContent?.pageHeroes || DEFAULT_PAGE_HEROES,
-        featuredSection: featuredConfig,
-        technicalTaxonomy: siteContent?.technicalTaxonomy || DEFAULT_TECHNICAL_TAXONOMY,
-        distinctionsSection: siteContent?.distinctionsSection || DEFAULT_DISTINCTIONS_SECTION,
-        opportunitiesSection: siteContent?.opportunitiesSection || DEFAULT_OPPORTUNITIES_SECTION,
-        footerSection: siteContent?.footerSection || DEFAULT_FOOTER_SECTION,
-        aboutSection: siteContent?.aboutSection || DEFAULT_ABOUT_SECTION,
-        skillsPageSettings: siteContent?.skillsPageSettings || DEFAULT_SKILLS_PAGE_SETTINGS,
-      },
-      actor
-    );
-
+    await updateSiteContentSection({ featuredSection: featuredConfig }, actor);
     await logAdminActivity({
       event: "update_featured_section",
       category: "content",
       status: "success",
       actor,
-      details: {
-        enabled: featuredConfig.enabled,
-        itemCount: featuredConfig.items.length,
-      },
+      details: { enabled: featuredConfig.enabled, itemCount: featuredConfig.items.length },
     });
-
     return featuredConfig;
   }, "Failed to update Featured Highlights section");
 }
@@ -2141,44 +2195,14 @@ export async function updateAdminTechnicalTaxonomy(
   actor: string
 ): Promise<TechnicalTaxonomyConfig> {
   return withDatabaseErrorHandling(async () => {
-    const siteContent = await getAdminSiteContent();
-
-    await updateAdminSiteContent(
-      {
-        footerText: siteContent?.footerText || "Designed & engineered with Next.js 15, React 19, and PostgreSQL.",
-        copyright: siteContent?.copyright || `© ${new Date().getFullYear()} Siddharth Varpe. All rights reserved.`,
-        globalCta: siteContent?.globalCta || {
-          headline: "Have an architectural challenge or founding opportunity?",
-          subheadline: "Let's connect and discuss building resilient systems together.",
-          buttonLabel: "Initiate Conversation",
-          buttonDestination: "#contact",
-        },
-        loadingMessage: siteContent?.loadingMessage,
-        emptyStateMessage: siteContent?.emptyStateMessage,
-        notFoundMessage: siteContent?.notFoundMessage,
-        pageHeroes: siteContent?.pageHeroes || DEFAULT_PAGE_HEROES,
-        featuredSection: siteContent?.featuredSection || DEFAULT_FEATURED_SECTION,
-        technicalTaxonomy: taxonomyConfig,
-        distinctionsSection: siteContent?.distinctionsSection || DEFAULT_DISTINCTIONS_SECTION,
-        opportunitiesSection: siteContent?.opportunitiesSection || DEFAULT_OPPORTUNITIES_SECTION,
-        footerSection: siteContent?.footerSection || DEFAULT_FOOTER_SECTION,
-        aboutSection: siteContent?.aboutSection || DEFAULT_ABOUT_SECTION,
-        skillsPageSettings: siteContent?.skillsPageSettings || DEFAULT_SKILLS_PAGE_SETTINGS,
-      },
-      actor
-    );
-
+    await updateSiteContentSection({ technicalTaxonomy: taxonomyConfig }, actor);
     await logAdminActivity({
       event: "update_technical_taxonomy",
       category: "content",
       status: "success",
       actor,
-      details: {
-        enabled: taxonomyConfig.enabled,
-        skillCount: taxonomyConfig.skills.length,
-      },
+      details: { enabled: taxonomyConfig.enabled, skillCount: taxonomyConfig.skills.length },
     });
-
     return taxonomyConfig;
   }, "Failed to update Technical Taxonomy section");
 }
@@ -2211,44 +2235,14 @@ export async function updateAdminDistinctionsSection(
   actor: string
 ): Promise<DistinctionsSectionConfig> {
   return withDatabaseErrorHandling(async () => {
-    const siteContent = await getAdminSiteContent();
-
-    await updateAdminSiteContent(
-      {
-        footerText: siteContent?.footerText || "Designed & engineered with Next.js 15, React 19, and PostgreSQL.",
-        copyright: siteContent?.copyright || `© ${new Date().getFullYear()} Siddharth Varpe. All rights reserved.`,
-        globalCta: siteContent?.globalCta || {
-          headline: "Have an architectural challenge or founding opportunity?",
-          subheadline: "Let's connect and discuss building resilient systems together.",
-          buttonLabel: "Initiate Conversation",
-          buttonDestination: "#contact",
-        },
-        loadingMessage: siteContent?.loadingMessage,
-        emptyStateMessage: siteContent?.emptyStateMessage,
-        notFoundMessage: siteContent?.notFoundMessage,
-        pageHeroes: siteContent?.pageHeroes || DEFAULT_PAGE_HEROES,
-        featuredSection: siteContent?.featuredSection || DEFAULT_FEATURED_SECTION,
-        technicalTaxonomy: siteContent?.technicalTaxonomy || DEFAULT_TECHNICAL_TAXONOMY,
-        distinctionsSection: distinctionsConfig,
-        opportunitiesSection: siteContent?.opportunitiesSection || DEFAULT_OPPORTUNITIES_SECTION,
-        footerSection: siteContent?.footerSection || DEFAULT_FOOTER_SECTION,
-        aboutSection: siteContent?.aboutSection || DEFAULT_ABOUT_SECTION,
-        skillsPageSettings: siteContent?.skillsPageSettings || DEFAULT_SKILLS_PAGE_SETTINGS,
-      },
-      actor
-    );
-
+    await updateSiteContentSection({ distinctionsSection: distinctionsConfig }, actor);
     await logAdminActivity({
       event: "update_distinctions_section",
       category: "content",
       status: "success",
       actor,
-      details: {
-        enabled: distinctionsConfig.enabled,
-        eyebrow: distinctionsConfig.eyebrow,
-      },
+      details: { enabled: distinctionsConfig.enabled, eyebrow: distinctionsConfig.eyebrow },
     });
-
     return distinctionsConfig;
   }, "Failed to update Verified Distinctions section");
 }
@@ -2260,7 +2254,8 @@ export async function getAdminOpportunitiesSection(): Promise<OpportunitiesSecti
       ...DEFAULT_OPPORTUNITIES_SECTION,
       ...siteContent.opportunitiesSection,
       badges:
-        siteContent.opportunitiesSection.badges && siteContent.opportunitiesSection.badges.length > 0
+        siteContent.opportunitiesSection.badges &&
+        siteContent.opportunitiesSection.badges.length > 0
           ? siteContent.opportunitiesSection.badges
           : DEFAULT_OPPORTUNITIES_SECTION.badges,
     };
@@ -2273,44 +2268,14 @@ export async function updateAdminOpportunitiesSection(
   actor: string
 ): Promise<OpportunitiesSectionConfig> {
   return withDatabaseErrorHandling(async () => {
-    const siteContent = await getAdminSiteContent();
-
-    await updateAdminSiteContent(
-      {
-        footerText: siteContent?.footerText || "Designed & engineered with Next.js 15, React 19, and PostgreSQL.",
-        copyright: siteContent?.copyright || `© ${new Date().getFullYear()} Siddharth Varpe. All rights reserved.`,
-        globalCta: siteContent?.globalCta || {
-          headline: "Have an architectural challenge or founding opportunity?",
-          subheadline: "Let's connect and discuss building resilient systems together.",
-          buttonLabel: "Initiate Conversation",
-          buttonDestination: "#contact",
-        },
-        loadingMessage: siteContent?.loadingMessage,
-        emptyStateMessage: siteContent?.emptyStateMessage,
-        notFoundMessage: siteContent?.notFoundMessage,
-        pageHeroes: siteContent?.pageHeroes || DEFAULT_PAGE_HEROES,
-        featuredSection: siteContent?.featuredSection || DEFAULT_FEATURED_SECTION,
-        technicalTaxonomy: siteContent?.technicalTaxonomy || DEFAULT_TECHNICAL_TAXONOMY,
-        distinctionsSection: siteContent?.distinctionsSection || DEFAULT_DISTINCTIONS_SECTION,
-        opportunitiesSection: opportunitiesConfig,
-        footerSection: siteContent?.footerSection || DEFAULT_FOOTER_SECTION,
-        aboutSection: siteContent?.aboutSection || DEFAULT_ABOUT_SECTION,
-        skillsPageSettings: siteContent?.skillsPageSettings || DEFAULT_SKILLS_PAGE_SETTINGS,
-      },
-      actor
-    );
-
+    await updateSiteContentSection({ opportunitiesSection: opportunitiesConfig }, actor);
     await logAdminActivity({
       event: "update_opportunities_section",
       category: "content",
       status: "success",
       actor,
-      details: {
-        enabled: opportunitiesConfig.enabled,
-        eyebrow: opportunitiesConfig.eyebrow,
-      },
+      details: { enabled: opportunitiesConfig.enabled, eyebrow: opportunitiesConfig.eyebrow },
     });
-
     return opportunitiesConfig;
   }, "Failed to update Open For Opportunities section");
 }
@@ -2347,44 +2312,14 @@ export async function updateAdminFooterSection(
   actor: string
 ): Promise<FooterSectionConfig> {
   return withDatabaseErrorHandling(async () => {
-    const siteContent = await getAdminSiteContent();
-
-    await updateAdminSiteContent(
-      {
-        footerText: siteContent?.footerText || "Designed & engineered with Next.js 15, React 19, and PostgreSQL.",
-        copyright: siteContent?.copyright || `© ${new Date().getFullYear()} Siddharth Varpe. All rights reserved.`,
-        globalCta: siteContent?.globalCta || {
-          headline: "Have an architectural challenge or founding opportunity?",
-          subheadline: "Let's connect and discuss building resilient systems together.",
-          buttonLabel: "Initiate Conversation",
-          buttonDestination: "#contact",
-        },
-        loadingMessage: siteContent?.loadingMessage,
-        emptyStateMessage: siteContent?.emptyStateMessage,
-        notFoundMessage: siteContent?.notFoundMessage,
-        pageHeroes: siteContent?.pageHeroes || DEFAULT_PAGE_HEROES,
-        featuredSection: siteContent?.featuredSection || DEFAULT_FEATURED_SECTION,
-        technicalTaxonomy: siteContent?.technicalTaxonomy || DEFAULT_TECHNICAL_TAXONOMY,
-        distinctionsSection: siteContent?.distinctionsSection || DEFAULT_DISTINCTIONS_SECTION,
-        opportunitiesSection: siteContent?.opportunitiesSection || DEFAULT_OPPORTUNITIES_SECTION,
-        footerSection: footerConfig,
-        aboutSection: siteContent?.aboutSection || DEFAULT_ABOUT_SECTION,
-        skillsPageSettings: siteContent?.skillsPageSettings || DEFAULT_SKILLS_PAGE_SETTINGS,
-      },
-      actor
-    );
-
+    await updateSiteContentSection({ footerSection: footerConfig }, actor);
     await logAdminActivity({
       event: "update_footer_section",
       category: "content",
       status: "success",
       actor,
-      details: {
-        enabled: footerConfig.enabled,
-        title: footerConfig.title,
-      },
+      details: { enabled: footerConfig.enabled, title: footerConfig.title },
     });
-
     return footerConfig;
   }, "Failed to update Footer section");
 }
@@ -2437,48 +2372,17 @@ export async function updateAdminAboutSection(
   actor: string
 ): Promise<AboutSectionConfig> {
   return withDatabaseErrorHandling(async () => {
-    const siteContent = await getAdminSiteContent();
-
-    await updateAdminSiteContent(
-      {
-        footerText: siteContent?.footerText || "Designed & engineered with Next.js 15, React 19, and PostgreSQL.",
-        copyright: siteContent?.copyright || `© ${new Date().getFullYear()} Siddharth Varpe. All rights reserved.`,
-        globalCta: siteContent?.globalCta || {
-          headline: "Have an architectural challenge or founding opportunity?",
-          subheadline: "Let's connect and discuss building resilient systems together.",
-          buttonLabel: "Initiate Conversation",
-          buttonDestination: "#contact",
-        },
-        loadingMessage: siteContent?.loadingMessage,
-        emptyStateMessage: siteContent?.emptyStateMessage,
-        notFoundMessage: siteContent?.notFoundMessage,
-        pageHeroes: siteContent?.pageHeroes || DEFAULT_PAGE_HEROES,
-        featuredSection: siteContent?.featuredSection || DEFAULT_FEATURED_SECTION,
-        technicalTaxonomy: siteContent?.technicalTaxonomy || DEFAULT_TECHNICAL_TAXONOMY,
-        distinctionsSection: siteContent?.distinctionsSection || DEFAULT_DISTINCTIONS_SECTION,
-        opportunitiesSection: siteContent?.opportunitiesSection || DEFAULT_OPPORTUNITIES_SECTION,
-        footerSection: siteContent?.footerSection || DEFAULT_FOOTER_SECTION,
-        aboutSection: aboutConfig,
-        skillsPageSettings: siteContent?.skillsPageSettings || DEFAULT_SKILLS_PAGE_SETTINGS,
-      },
-      actor
-    );
-
+    await updateSiteContentSection({ aboutSection: aboutConfig }, actor);
     await logAdminActivity({
       event: "update_about_section",
       category: "content",
       status: "success",
       actor,
-      details: {
-        enabled: aboutConfig.enabled,
-        eyebrow: aboutConfig.eyebrow,
-      },
+      details: { enabled: aboutConfig.enabled, eyebrow: aboutConfig.eyebrow },
     });
-
     return aboutConfig;
   }, "Failed to update About section");
 }
-
 
 // -----------------------------------------------------------------------------
 // 15. CONTACT MESSAGES
@@ -2491,40 +2395,44 @@ export async function getAdminContactMessages(options?: {
 }): Promise<PaginatedResult<ContactMessageDocument>> {
   return withDatabaseErrorHandling(async () => {
     const { page, limit, skip } = sanitizePagination(options);
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      let query = supabase.from("contact_messages").select("*", { count: "exact" }).order("created_at", { ascending: false });
-      if (options?.status) {
-        query = query.eq("status", options.status);
-      }
-      query = query.range(skip, skip + limit - 1);
-      const { data, count, error } = await query;
-      if (!error && data) {
-        const total = count ?? data.length;
+    if (isNeonConfigured()) {
+      try {
+        const params: unknown[] = [];
+        const whereSql = options?.status ? `WHERE status = $1` : "";
+        if (options?.status) params.push(options.status);
+
+        const countRow = await neonQueryOne<{ count: string }>(
+          `SELECT COUNT(*) AS count FROM public.contact_messages ${whereSql}`,
+          params
+        );
+        const total = Number(countRow?.count || 0);
+
+        const rows = await neonQuery<ContactMessageRow>(
+          `SELECT * FROM public.contact_messages ${whereSql} ORDER BY created_at DESC LIMIT $${
+            params.length + 1
+          } OFFSET $${params.length + 2}`,
+          [...params, limit, skip]
+        );
         return {
-          items: data.map(mapContactMessageFromDb),
+          items: rows.map(mapContactMessageFromDb),
           total,
           page,
           limit,
           totalPages: Math.ceil(total / limit) || 1,
         };
+      } catch (error) {
+        console.warn("[Neon] getAdminContactMessages error:", error);
       }
     }
 
-    const store = getStore();
-    let filtered = [...store.contactMessages];
-    if (options?.status) {
-      filtered = filtered.filter((m) => m.status === options.status);
-    }
-    const total = filtered.length;
-    const items = filtered.slice(skip, skip + limit);
-
+    let filtered = [...getStore().contactMessages];
+    if (options?.status) filtered = filtered.filter((m) => m.status === options.status);
     return {
-      items,
-      total,
+      items: filtered.slice(skip, skip + limit),
+      total: filtered.length,
       page,
       limit,
-      totalPages: Math.ceil(total / limit) || 1,
+      totalPages: Math.ceil(filtered.length / limit) || 1,
     };
   }, "Failed to retrieve contact inquiries");
 }
@@ -2536,32 +2444,39 @@ export async function updateContactMessageStatus(
 ): Promise<ContactMessageDocument | null> {
   return withDatabaseErrorHandling(async () => {
     const store = getStore();
-    const msg = store.contactMessages.find((m) => m.id === id || m._id === id);
-    if (!msg) return null;
+    const existing = await fetchAdminById<ContactMessageRow, ContactMessageDocument>(
+      "contact_messages",
+      id,
+      mapContactMessageFromDb,
+      store.contactMessages
+    );
+    if (!existing) return null;
 
     const now = new Date();
     const dbUpdate: Record<string, unknown> = {};
 
     if (action === "mark-read") {
-      msg.status = "read";
-      msg.readAt = now;
+      existing.status = "read";
+      existing.readAt = now;
       dbUpdate.status = "read";
       dbUpdate.read_at = now.toISOString();
     } else if (action === "mark-unread") {
-      msg.status = "unread";
-      msg.readAt = undefined;
+      existing.status = "unread";
+      existing.readAt = undefined;
       dbUpdate.status = "unread";
       dbUpdate.read_at = null;
     } else if (action === "archive") {
-      msg.status = "archived";
-      msg.archivedAt = now;
+      existing.status = "archived";
+      existing.archivedAt = now;
       dbUpdate.status = "archived";
       dbUpdate.archived_at = now.toISOString();
     }
 
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      await supabase.from("contact_messages").update(dbUpdate).eq("id", id);
+    const memMsg = store.contactMessages.find((m) => m.id === id || m._id === id);
+    if (memMsg) Object.assign(memMsg, existing);
+
+    if (isNeonConfigured()) {
+      await neonUpdateBy("contact_messages", "id", id, dbUpdate);
     }
 
     await logAdminActivity({
@@ -2569,25 +2484,29 @@ export async function updateContactMessageStatus(
       category: "content",
       status: "success",
       actor,
-      details: { id, sender: msg.name, action },
+      details: { id, sender: existing.name, action },
     });
 
-    return msg;
+    return existing;
   }, "Failed to update contact message status");
 }
 
 export async function deleteContactMessage(id: string, actor: string): Promise<boolean> {
   return withDatabaseErrorHandling(async () => {
     const store = getStore();
+    const existing = await fetchAdminById<ContactMessageRow, ContactMessageDocument>(
+      "contact_messages",
+      id,
+      mapContactMessageFromDb,
+      store.contactMessages
+    );
+    if (!existing) return false;
+
     const idx = store.contactMessages.findIndex((m) => m.id === id || m._id === id);
-    if (idx === -1) return false;
+    if (idx !== -1) store.contactMessages.splice(idx, 1);
 
-    const existing = store.contactMessages[idx];
-    store.contactMessages.splice(idx, 1);
-
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      await supabase.from("contact_messages").delete().eq("id", id);
+    if (isNeonConfigured()) {
+      await neonDeleteBy("contact_messages", "id", id);
     }
 
     await logAdminActivity({
@@ -2615,41 +2534,44 @@ export async function getAdminRevisions(
 ): Promise<PaginatedResult<RevisionDocument>> {
   return withDatabaseErrorHandling(async () => {
     const { page, limit, skip } = sanitizePagination(options);
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      let query = supabase.from("revisions").select("*", { count: "exact" }).order("timestamp", { ascending: false });
-      if (contentId) {
-        query = query.eq("content_id", contentId);
-      }
-      query = query.range(skip, skip + limit - 1);
-      const { data, count, error } = await query;
-      if (!error && data) {
-        const total = count ?? data.length;
+    if (isNeonConfigured()) {
+      try {
+        const params: unknown[] = [];
+        const whereSql = contentId ? `WHERE content_id = $1` : "";
+        if (contentId) params.push(contentId);
+
+        const countRow = await neonQueryOne<{ count: string }>(
+          `SELECT COUNT(*) AS count FROM public.revisions ${whereSql}`,
+          params
+        );
+        const total = Number(countRow?.count || 0);
+
+        const rows = await neonQuery<RevisionRow>(
+          `SELECT * FROM public.revisions ${whereSql} ORDER BY timestamp DESC LIMIT $${
+            params.length + 1
+          } OFFSET $${params.length + 2}`,
+          [...params, limit, skip]
+        );
         return {
-          items: data.map(mapRevisionFromDb),
+          items: rows.map(mapRevisionFromDb),
           total,
           page,
           limit,
           totalPages: Math.ceil(total / limit) || 1,
         };
+      } catch (error) {
+        console.warn("[Neon] getAdminRevisions error:", error);
       }
     }
 
-    const store = getStore();
-    let filtered = [...store.revisions];
-    if (contentId) {
-      filtered = filtered.filter((r) => r.contentId === contentId);
-    }
-
-    const total = filtered.length;
-    const items = filtered.slice(skip, skip + limit);
-
+    let filtered = [...getStore().revisions];
+    if (contentId) filtered = filtered.filter((r) => r.contentId === contentId);
     return {
-      items,
-      total,
+      items: filtered.slice(skip, skip + limit),
+      total: filtered.length,
       page,
       limit,
-      totalPages: Math.ceil(total / limit) || 1,
+      totalPages: Math.ceil(filtered.length / limit) || 1,
     };
   }, "Failed to retrieve document revisions");
 }
@@ -2657,7 +2579,12 @@ export async function getAdminRevisions(
 export async function restoreRevision(revisionId: string, actor: string): Promise<boolean> {
   return withDatabaseErrorHandling(async () => {
     const store = getStore();
-    const revision = store.revisions.find((r) => r.id === revisionId || r._id === revisionId);
+    const revision = await fetchAdminById<RevisionRow, RevisionDocument>(
+      "revisions",
+      revisionId,
+      mapRevisionFromDb,
+      store.revisions
+    );
     if (!revision) {
       throw new Error("Revision record not found");
     }
@@ -2675,64 +2602,45 @@ export async function restoreRevision(revisionId: string, actor: string): Promis
 
     switch (revision.contentType) {
       case "profile":
-        Object.assign(store.profile, cleanState);
+        await updateAdminProfile(cleanState as Partial<ProfileDocument>, actor);
         break;
       case "hero":
-        Object.assign(store.hero, cleanState);
+        await updateAdminHero(cleanState as Partial<HeroDocument>, actor);
         break;
       case "about":
-        Object.assign(store.about, cleanState);
+        await updateAdminAbout(cleanState as Partial<AboutDocument>, actor);
         break;
-      case "skill": {
-        const item = store.skills.find((s) => s.id === revision.contentId || s._id === revision.contentId);
-        if (item) Object.assign(item, cleanState);
+      case "skill":
+        await updateAdminSkill(revision.contentId, cleanState as Partial<SkillDocument>, actor);
         break;
-      }
-      case "experience": {
-        const item = store.experience.find((e) => e.id === revision.contentId || e._id === revision.contentId);
-        if (item) Object.assign(item, cleanState);
+      case "experience":
+        await updateAdminExperience(revision.contentId, cleanState as Partial<ExperienceDocument>, actor);
         break;
-      }
-      case "project": {
-        const item = store.projects.find((p) => p.id === revision.contentId || p._id === revision.contentId);
-        if (item) Object.assign(item, cleanState);
+      case "project":
+        await updateAdminProject(revision.contentId, cleanState as Partial<ProjectDocument>, actor);
         break;
-      }
-      case "achievement": {
-        const item = store.achievements.find((a) => a.id === revision.contentId || a._id === revision.contentId);
-        if (item) Object.assign(item, cleanState);
+      case "achievement":
+        await updateAdminAchievement(revision.contentId, cleanState as Partial<AchievementDocument>, actor);
         break;
-      }
-      case "certification": {
-        const item = store.certifications.find((c) => c.id === revision.contentId || c._id === revision.contentId);
-        if (item) Object.assign(item, cleanState);
+      case "certification":
+        await updateAdminCertification(revision.contentId, cleanState as Partial<CertificationDocument>, actor);
         break;
-      }
-      case "metric": {
-        const item = store.metrics.find((m) => m.id === revision.contentId || m._id === revision.contentId);
-        if (item) Object.assign(item, cleanState);
+      case "metric":
+        await updateAdminMetric(revision.contentId, cleanState as Partial<MetricDocument>, actor);
         break;
-      }
       case "contact_settings":
-        Object.assign(store.contactSettings, cleanState);
+        await updateAdminContactSettings(cleanState as Partial<ContactSettingsDocument>, actor);
         break;
       case "seo":
-        Object.assign(store.seo, cleanState);
+        await updateAdminSeo(cleanState as Partial<SeoMetadataDocument>, actor);
         break;
       case "site_content":
-        Object.assign(store.siteContent, cleanState);
+        await updateSiteContentSection(cleanState as Partial<SiteContentDocument>, actor);
         break;
       default:
         throw new Error(`Unsupported content type for revision restoration: ${revision.contentType}`);
     }
 
-    await recordRevision({
-      contentType: revision.contentType,
-      contentId: revision.contentId,
-      action: "update",
-      newState: cleanState,
-      actor,
-    });
     await logAdminActivity({
       event: "restore_revision",
       category: "content",
@@ -2756,41 +2664,44 @@ export async function getAdminActivityLogs(options?: {
 }): Promise<PaginatedResult<ActivityLogDocument>> {
   return withDatabaseErrorHandling(async () => {
     const { page, limit, skip } = sanitizePagination(options);
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      let query = supabase.from("activity_logs").select("*", { count: "exact" }).order("timestamp", { ascending: false });
-      if (options?.category) {
-        query = query.eq("category", options.category);
-      }
-      query = query.range(skip, skip + limit - 1);
-      const { data, count, error } = await query;
-      if (!error && data) {
-        const total = count ?? data.length;
+    if (isNeonConfigured()) {
+      try {
+        const params: unknown[] = [];
+        const whereSql = options?.category ? `WHERE category = $1` : "";
+        if (options?.category) params.push(options.category);
+
+        const countRow = await neonQueryOne<{ count: string }>(
+          `SELECT COUNT(*) AS count FROM public.activity_logs ${whereSql}`,
+          params
+        );
+        const total = Number(countRow?.count || 0);
+
+        const rows = await neonQuery<ActivityLogRow>(
+          `SELECT * FROM public.activity_logs ${whereSql} ORDER BY timestamp DESC LIMIT $${
+            params.length + 1
+          } OFFSET $${params.length + 2}`,
+          [...params, limit, skip]
+        );
         return {
-          items: data.map(mapActivityLogFromDb),
+          items: rows.map(mapActivityLogFromDb),
           total,
           page,
           limit,
           totalPages: Math.ceil(total / limit) || 1,
         };
+      } catch (error) {
+        console.warn("[Neon] getAdminActivityLogs error:", error);
       }
     }
 
-    const store = getStore();
-    let filtered = [...store.activityLogs];
-    if (options?.category) {
-      filtered = filtered.filter((a) => a.category === options.category);
-    }
-
-    const total = filtered.length;
-    const items = filtered.slice(skip, skip + limit);
-
+    let filtered = [...getStore().activityLogs];
+    if (options?.category) filtered = filtered.filter((a) => a.category === options.category);
     return {
-      items,
-      total,
+      items: filtered.slice(skip, skip + limit),
+      total: filtered.length,
       page,
       limit,
-      totalPages: Math.ceil(total / limit) || 1,
+      totalPages: Math.ceil(filtered.length / limit) || 1,
     };
   }, "Failed to retrieve activity audit logs");
 }

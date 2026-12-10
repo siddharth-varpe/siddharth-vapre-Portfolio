@@ -10,6 +10,5 @@ export const PUBLIC_NAV_ITEMS: readonly NavItem[] = [
   { label: "Projects", href: "/projects" },
   { label: "Skills", href: "/skills" },
   { label: "Achievements", href: "/achievements" },
-  { label: "Certifications", href: "/certifications" },
   { label: "Contact", href: "/contact" },
 ] as const;

@@ -185,7 +185,7 @@ export function LoginForm({ returnTo = "/admin" }: LoginFormProps) {
 
       <div className="pt-2 text-center">
         <div className="inline-flex items-center gap-1.5 text-[11px] font-mono text-neutral-500">
-          <ShieldCheck className="h-3.5 w-3.5 text-emerald-500/70" />
+          <ShieldCheck className="h-3.5 w-3.5 text-blue-500/70" />
           <span>Encrypted Session · Better Auth v1.7</span>
         </div>
       </div>

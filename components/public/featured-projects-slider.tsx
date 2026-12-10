@@ -3,10 +3,10 @@
 import * as React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
 import type { ProjectDocument } from "@/types/models";
 import { Badge, TechnicalLabel } from "@/components/ui";
-import { SpotlightCard } from "@/components/motion";
+import { SpotlightCard, useSafeReducedMotion } from "@/components/motion";
 
 interface FeaturedProjectsSliderProps {
   projects: ProjectDocument[];
@@ -28,7 +28,7 @@ export function FeaturedProjectsSlider({ projects }: FeaturedProjectsSliderProps
   const isDraggingRef = React.useRef(false);
   const interactionTimeoutRef = React.useRef<NodeJS.Timeout | null>(null);
 
-  const shouldReduceMotion = Boolean(useReducedMotion());
+  const shouldReduceMotion = useSafeReducedMotion();
   const count = projects.length;
 
   // Safe navigation helpers (wrapping around)
@@ -260,7 +260,7 @@ export function FeaturedProjectsSlider({ projects }: FeaturedProjectsSliderProps
                       </Link>
 
                       {project.metrics && project.metrics.length > 0 && (
-                        <span className="text-xs font-mono text-emerald-400 font-medium">
+                        <span className="text-xs font-mono text-blue-600 dark:text-blue-400 font-medium">
                           {project.metrics[0]}
                         </span>
                       )}
@@ -320,8 +320,6 @@ export function FeaturedProjectsSlider({ projects }: FeaturedProjectsSliderProps
                     className="w-full h-full object-cover object-top"
                     loading={currentIndex === 0 ? "eager" : "lazy"}
                   />
-                  {/* Subtle gradient dissolution */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-background/70 via-transparent to-transparent pointer-events-none" />
 
                   {/* Badges Overlay */}
                   <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between">
@@ -389,7 +387,7 @@ export function FeaturedProjectsSlider({ projects }: FeaturedProjectsSliderProps
                     </Link>
 
                     {activeProject.metrics && activeProject.metrics.length > 0 && (
-                      <span className="text-xs font-mono text-emerald-400 font-medium truncate max-w-[140px] text-right">
+                      <span className="text-xs font-mono text-blue-600 dark:text-blue-400 font-medium truncate max-w-[140px] text-right">
                         {activeProject.metrics[0]}
                       </span>
                     )}

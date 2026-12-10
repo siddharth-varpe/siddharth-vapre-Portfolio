@@ -1,7 +1,32 @@
 import "server-only";
+import { cache } from "react";
+import crypto from "node:crypto";
+import {
+  cachedPortfolioQuery,
+  isNeonConfigured,
+  neonInsert,
+  neonQuery,
+  neonQueryOne,
+  neonUpdateBy,
+} from "@/lib/neon/client";
+import type {
+  AboutRow,
+  AchievementRow,
+  CertificationRow,
+  ContactSettingsRow,
+  ExperienceRow,
+  HeroRow,
+  MetricRow,
+  ProfileRow,
+  ProjectRow,
+  ResumeRow,
+  SeoRow,
+  SiteContentRow,
+  SkillCategoryRow,
+  SkillRow,
+} from "@/lib/neon/types";
 import { withDatabaseErrorHandling } from "../errors";
 import { getStore } from "../store";
-import { getSupabaseAdmin } from "@/lib/supabase/server";
 import {
   mapProfileFromDb,
   mapHeroFromDb,
@@ -59,123 +84,104 @@ import { DEFAULT_DISTINCTIONS_SECTION } from "../default-distinctions-section";
 import { DEFAULT_OPPORTUNITIES_SECTION } from "../default-opportunities-section";
 import { DEFAULT_FOOTER_SECTION } from "../default-footer-section";
 import { DEFAULT_ABOUT_SECTION } from "../default-about-section";
-import crypto from "node:crypto";
 
 const MAX_PUBLIC_LIMIT = 50;
 
 /**
- * Fetch the public developer profile from Supabase PostgreSQL.
+ * Fetch the public developer profile from Neon PostgreSQL (cached + deduplicated).
  */
-export async function getPublishedProfile(): Promise<ProfileDocument | null> {
+export const getPublishedProfile = cache(async (): Promise<ProfileDocument | null> => {
   return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("*")
-        .limit(1)
-        .maybeSingle();
-
-      if (error) {
-        console.warn("[Supabase] getPublishedProfile query issue:", error.message);
-      } else if (data) {
-        return mapProfileFromDb(data);
+    return cachedPortfolioQuery(["public-profile"], ["profile"], async () => {
+      if (isNeonConfigured()) {
+        try {
+          const row = await neonQueryOne<ProfileRow>("SELECT * FROM public.profiles LIMIT 1");
+          if (row) return mapProfileFromDb(row);
+        } catch (error) {
+          console.warn("[Neon] getPublishedProfile query issue:", error instanceof Error ? error.message : error);
+        }
       }
-    }
-    const store = getStore();
-    return store.profile || null;
+      return getStore().profile || null;
+    });
   }, "Failed to retrieve public profile");
-}
+});
 
 /**
- * Fetch published hero section data from Supabase PostgreSQL.
+ * Fetch published hero section data from Neon PostgreSQL (cached + deduplicated).
  */
-export async function getPublishedHero(): Promise<HeroDocument | null> {
+export const getPublishedHero = cache(async (): Promise<HeroDocument | null> => {
   return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const { data, error } = await supabase
-        .from("heroes")
-        .select("*")
-        .eq("status", "published")
-        .limit(1)
-        .maybeSingle();
-
-      if (error) {
-        console.warn("[Supabase] getPublishedHero query issue:", error.message);
-      } else if (data) {
-        return mapHeroFromDb(data);
+    return cachedPortfolioQuery(["public-hero"], ["hero"], async () => {
+      if (isNeonConfigured()) {
+        try {
+          const row = await neonQueryOne<HeroRow>(
+            "SELECT * FROM public.heroes WHERE status = 'published' LIMIT 1"
+          );
+          if (row) return mapHeroFromDb(row);
+        } catch (error) {
+          console.warn("[Neon] getPublishedHero query issue:", error instanceof Error ? error.message : error);
+        }
       }
-    }
-    const store = getStore();
-    if (store.hero && store.hero.status === "published") {
-      return store.hero;
-    }
-    return store.hero || null;
+      const store = getStore();
+      return store.hero || null;
+    });
   }, "Failed to retrieve hero section");
-}
+});
 
 /**
- * Fetch published about section data from Supabase PostgreSQL.
+ * Fetch published about section narrative from Neon PostgreSQL (cached + deduplicated).
  */
-export async function getPublishedAbout(): Promise<AboutDocument | null> {
+export const getPublishedAbout = cache(async (): Promise<AboutDocument | null> => {
   return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const { data, error } = await supabase
-        .from("abouts")
-        .select("*")
-        .eq("status", "published")
-        .limit(1)
-        .maybeSingle();
-
-      if (error) {
-        console.warn("[Supabase] getPublishedAbout query issue:", error.message);
-      } else if (data) {
-        return mapAboutFromDb(data);
+    return cachedPortfolioQuery(["public-about"], ["about"], async () => {
+      if (isNeonConfigured()) {
+        try {
+          const row = await neonQueryOne<AboutRow>(
+            "SELECT * FROM public.abouts WHERE status = 'published' LIMIT 1"
+          );
+          if (row) return mapAboutFromDb(row);
+        } catch (error) {
+          console.warn("[Neon] getPublishedAbout query issue:", error instanceof Error ? error.message : error);
+        }
       }
-    }
-    const store = getStore();
-    if (store.about && store.about.status === "published") {
-      return store.about;
-    }
-    return store.about || null;
+      const store = getStore();
+      return store.about || null;
+    });
   }, "Failed to retrieve about section");
-}
+});
 
 /**
- * Fetch published skills sorted by order ascending from Supabase PostgreSQL.
+ * Fetch published skills sorted by order ascending from Neon PostgreSQL.
  */
-export async function getPublishedSkills(
-  category?: SkillDocument["category"]
-): Promise<SkillDocument[]> {
-  return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      let query = supabase
-        .from("skills")
-        .select("*")
-        .eq("status", "published")
-        .order("order", { ascending: true });
-
-      if (category) {
-        query = query.eq("category", category);
-      }
-      const { data, error } = await query;
-      if (error) {
-        console.warn("[Supabase] getPublishedSkills query issue:", error.message);
-      } else if (data && data.length > 0) {
-        return data.map(mapSkillFromDb);
-      }
-    }
-    const store = getStore();
-    let items = store.skills.filter((s) => s.status === "published");
-    if (category) {
-      items = items.filter((s) => s.category === category);
-    }
-    return items.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-  }, "Failed to retrieve published skills");
-}
+export const getPublishedSkills = cache(
+  async (category?: SkillDocument["category"]): Promise<SkillDocument[]> => {
+    return withDatabaseErrorHandling(async () => {
+      const cacheKey = category ? ["public-skills", category] : ["public-skills", "all"];
+      return cachedPortfolioQuery(cacheKey, ["skills"], async () => {
+        if (isNeonConfigured()) {
+          try {
+            const rows = category
+              ? await neonQuery<SkillRow>(
+                  `SELECT * FROM public.skills WHERE status = 'published' AND category = $1 ORDER BY COALESCE("order", display_order, 0) ASC`,
+                  [category]
+                )
+              : await neonQuery<SkillRow>(
+                  `SELECT * FROM public.skills WHERE status = 'published' ORDER BY COALESCE("order", display_order, 0) ASC`
+                );
+            if (rows.length > 0) return rows.map(mapSkillFromDb);
+          } catch (error) {
+            console.warn("[Neon] getPublishedSkills query issue:", error instanceof Error ? error.message : error);
+          }
+        }
+        let items = getStore().skills.filter((s) => s.status === "published");
+        if (category) {
+          items = items.filter((s) => s.category === category);
+        }
+        return items.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+      });
+    }, "Failed to retrieve published skills");
+  }
+);
 
 export interface ComputedSkillsHeroMetric {
   id: string;
@@ -195,65 +201,48 @@ export interface PublishedSkillsPageData {
 /**
  * Fetch published skill categories sorted by display_order ascending.
  */
-export async function getPublishedSkillCategories(): Promise<SkillCategoryDocument[]> {
+export const getPublishedSkillCategories = cache(async (): Promise<SkillCategoryDocument[]> => {
   return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const { data, error } = await supabase
-        .from("skill_categories")
-        .select("*")
-        .eq("enabled", true)
-        .order("display_order", { ascending: true });
-      if (error) {
-        console.warn("[Supabase] getPublishedSkillCategories query issue:", error.message);
-      } else if (data && data.length > 0) {
-        return data.map(mapSkillCategoryFromDb);
+    return cachedPortfolioQuery(["public-skill-categories"], ["skill-categories"], async () => {
+      if (isNeonConfigured()) {
+        try {
+          const rows = await neonQuery<SkillCategoryRow>(
+            "SELECT * FROM public.skill_categories WHERE enabled = true ORDER BY display_order ASC"
+          );
+          if (rows.length > 0) return rows.map(mapSkillCategoryFromDb);
+        } catch (error) {
+          console.warn(
+            "[Neon] getPublishedSkillCategories query issue:",
+            error instanceof Error ? error.message : error
+          );
+        }
       }
-    }
-    const store = getStore();
-    const categories = store.skillCategories && store.skillCategories.length > 0 
-      ? store.skillCategories 
-      : DEFAULT_SKILL_CATEGORIES;
-    return categories
-      .filter((c) => c.enabled)
-      .sort((a, b) => (a.display_order ?? a.order ?? 0) - (b.display_order ?? b.order ?? 0));
+      const store = getStore();
+      const categories =
+        store.skillCategories && store.skillCategories.length > 0
+          ? store.skillCategories
+          : DEFAULT_SKILL_CATEGORIES;
+      return categories
+        .filter((c) => c.enabled)
+        .sort((a, b) => (a.display_order ?? a.order ?? 0) - (b.display_order ?? b.order ?? 0));
+    });
   }, "Failed to retrieve published skill categories");
-}
+});
 
 /**
  * Fetch skills page settings from site_content.
  */
-export async function getSkillsPageSettings(): Promise<SkillsPageSettings> {
+export const getSkillsPageSettings = cache(async (): Promise<SkillsPageSettings> => {
   return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const { data, error } = await supabase
-        .from("site_content")
-        .select("skills_page_settings")
-        .limit(1)
-        .maybeSingle();
-      if (!error && data?.skills_page_settings) {
-        if (typeof data.skills_page_settings === "string") {
-          try {
-            return JSON.parse(data.skills_page_settings);
-          } catch {
-            // fallback
-          }
-        } else {
-          return data.skills_page_settings as unknown as SkillsPageSettings;
-        }
-      }
-    }
-    const store = getStore();
-    return store.siteContent.skillsPageSettings || DEFAULT_SKILLS_PAGE_SETTINGS;
+    const siteContent = await getPublishedSiteContent();
+    return siteContent?.skillsPageSettings || DEFAULT_SKILLS_PAGE_SETTINGS;
   }, "Failed to retrieve skills page settings");
-}
+});
 
 /**
- * Aggregates all data required for the Skills page in a single unified, efficient retrieval.
- * Hero metrics are strictly derived from real published skills & categories data.
+ * Aggregates all data required for the Skills page via parallel cached queries.
  */
-export async function getPublishedSkillsPageData(): Promise<PublishedSkillsPageData> {
+export const getPublishedSkillsPageData = cache(async (): Promise<PublishedSkillsPageData> => {
   return withDatabaseErrorHandling(async () => {
     const [settings, categories, skills] = await Promise.all([
       getSkillsPageSettings(),
@@ -261,7 +250,6 @@ export async function getPublishedSkillsPageData(): Promise<PublishedSkillsPageD
       getPublishedSkills(),
     ]);
 
-    // Data-driven calculation of metrics from factual database records
     const totalSkillsCount = skills.length;
     const totalDomainsCount = categories.length;
 
@@ -276,7 +264,6 @@ export async function getPublishedSkillsPageData(): Promise<PublishedSkillsPageD
         } else if (m.type === "domain_count") {
           value = `${totalDomainsCount}+`;
         } else {
-          // Custom / Qualitative value
           value = m.customValue || m.label;
         }
         return {
@@ -295,155 +282,149 @@ export async function getPublishedSkillsPageData(): Promise<PublishedSkillsPageD
       metrics: computedMetrics,
     };
   }, "Failed to retrieve published skills page data");
-}
+});
 
 /**
- * Fetch published projects with optional featured filter and bounded limit from Supabase PostgreSQL.
+ * Fetch published projects with optional featured filter and bounded limit.
  */
-export async function getPublishedProjects(options?: {
-  featuredOnly?: boolean;
-  limit?: number;
-}): Promise<ProjectDocument[]> {
-  return withDatabaseErrorHandling(async () => {
-    const safeLimit = Math.min(Math.max(1, options?.limit ?? MAX_PUBLIC_LIMIT), MAX_PUBLIC_LIMIT);
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      let query = supabase
-        .from("projects")
-        .select("*")
-        .eq("status", "published")
-        .order("order", { ascending: true });
-
-      if (options?.featuredOnly) {
-        query = query.eq("featured", true);
-      }
-      query = query.limit(safeLimit);
-      const { data, error } = await query;
-      if (error) {
-        console.warn("[Supabase] getPublishedProjects query issue:", error.message);
-      } else if (data && data.length > 0) {
-        return data.map(mapProjectFromDb);
-      }
-    }
-    const store = getStore();
-    let items = store.projects.filter((p) => p.status === "published");
-    if (options?.featuredOnly) {
-      items = items.filter((p) => p.featured === true);
-    }
-    return items.sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).slice(0, safeLimit);
-  }, "Failed to retrieve published projects");
-}
+export const getPublishedProjects = cache(
+  async (options?: { featuredOnly?: boolean; limit?: number }): Promise<ProjectDocument[]> => {
+    return withDatabaseErrorHandling(async () => {
+      const safeLimit = Math.min(Math.max(1, options?.limit ?? MAX_PUBLIC_LIMIT), MAX_PUBLIC_LIMIT);
+      const featuredOnly = Boolean(options?.featuredOnly);
+      return cachedPortfolioQuery(
+        ["public-projects", String(featuredOnly), String(safeLimit)],
+        ["projects"],
+        async () => {
+          if (isNeonConfigured()) {
+            try {
+              const rows = featuredOnly
+                ? await neonQuery<ProjectRow>(
+                    `SELECT * FROM public.projects WHERE status = 'published' AND featured = true ORDER BY COALESCE("order", display_order, 0) ASC LIMIT $1`,
+                    [safeLimit]
+                  )
+                : await neonQuery<ProjectRow>(
+                    `SELECT * FROM public.projects WHERE status = 'published' ORDER BY COALESCE("order", display_order, 0) ASC LIMIT $1`,
+                    [safeLimit]
+                  );
+              if (rows.length > 0) return rows.map(mapProjectFromDb);
+            } catch (error) {
+              console.warn(
+                "[Neon] getPublishedProjects query issue:",
+                error instanceof Error ? error.message : error
+              );
+            }
+          }
+          let items = getStore().projects.filter((p) => p.status === "published");
+          if (featuredOnly) {
+            items = items.filter((p) => p.featured === true);
+          }
+          return items.sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).slice(0, safeLimit);
+        }
+      );
+    }, "Failed to retrieve published projects");
+  }
+);
 
 /**
- * Fetch a single published project by its unique slug from Supabase PostgreSQL.
+ * Fetch a single published project by its unique slug using partial slug index.
  */
-export async function getPublishedProjectBySlug(slug: string): Promise<ProjectDocument | null> {
-  return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const { data, error } = await supabase
-        .from("projects")
-        .select("*")
-        .eq("slug", slug)
-        .eq("status", "published")
-        .limit(1)
-        .maybeSingle();
-
-      if (error) {
-        console.warn("[Supabase] getPublishedProjectBySlug query issue:", error.message);
-      } else if (data) {
-        return mapProjectFromDb(data);
-      }
-    }
-    const store = getStore();
-    const item = store.projects.find((p) => p.slug === slug && p.status === "published");
-    return item || null;
-  }, "Failed to retrieve project details");
-}
+export const getPublishedProjectBySlug = cache(
+  async (slug: string): Promise<ProjectDocument | null> => {
+    return withDatabaseErrorHandling(async () => {
+      return cachedPortfolioQuery(["public-project-slug", slug], ["projects"], async () => {
+        if (isNeonConfigured()) {
+          try {
+            const row = await neonQueryOne<ProjectRow>(
+              "SELECT * FROM public.projects WHERE slug = $1 AND status = 'published' LIMIT 1",
+              [slug]
+            );
+            if (row) return mapProjectFromDb(row);
+          } catch (error) {
+            console.warn(
+              "[Neon] getPublishedProjectBySlug query issue:",
+              error instanceof Error ? error.message : error
+            );
+          }
+        }
+        return getStore().projects.find((p) => p.slug === slug && p.status === "published") || null;
+      });
+    }, "Failed to retrieve project details");
+  }
+);
 
 /**
  * Fetch the single latest published Professional Track record for Home page.
- * Supabase Query: WHERE status = 'published' ORDER BY start_date DESC, created_at DESC LIMIT 1
  */
-export async function getLatestPublishedExperience(): Promise<ExperienceDocument | null> {
+export const getLatestPublishedExperience = cache(async (): Promise<ExperienceDocument | null> => {
   return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const { data, error } = await supabase
-        .from("experiences")
-        .select("*")
-        .eq("status", "published")
-        .order("start_date", { ascending: false })
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-
-      if (error) {
-        console.warn("[Supabase] getLatestPublishedExperience query issue:", error.message);
-      } else if (data) {
-        return mapExperienceFromDb(data);
+    return cachedPortfolioQuery(["public-latest-experience"], ["experience"], async () => {
+      if (isNeonConfigured()) {
+        try {
+          const row = await neonQueryOne<ExperienceRow>(
+            "SELECT * FROM public.experiences WHERE status = 'published' ORDER BY start_date DESC, created_at DESC LIMIT 1"
+          );
+          if (row) return mapExperienceFromDb(row);
+        } catch (error) {
+          console.warn(
+            "[Neon] getLatestPublishedExperience query issue:",
+            error instanceof Error ? error.message : error
+          );
+        }
       }
-    }
-
-    const store = getStore();
-    const published = store.experience
-      .filter((e) => e.status === "published")
-      .sort((a, b) => {
-        const timeA = parseDateForSort(a.startDate);
-        const timeB = parseDateForSort(b.startDate);
-        if (timeB !== timeA) return timeB - timeA;
-        const createA = new Date(a.createdAt || 0).getTime();
-        const createB = new Date(b.createdAt || 0).getTime();
-        if (createB !== createA) return createB - createA;
-        return new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime();
-      });
-
-    return published[0] || null;
+      const published = getStore()
+        .experience.filter((e) => e.status === "published")
+        .sort((a, b) => {
+          const timeA = parseDateForSort(a.startDate);
+          const timeB = parseDateForSort(b.startDate);
+          if (timeB !== timeA) return timeB - timeA;
+          const createA = new Date(a.createdAt || 0).getTime();
+          const createB = new Date(b.createdAt || 0).getTime();
+          if (createB !== createA) return createB - createA;
+          return new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime();
+        });
+      return published[0] || null;
+    });
   }, "Failed to retrieve latest published experience");
-}
+});
 
 /**
- * Fetch all published experience timeline items sorted latest to oldest (start_date DESC, created_at DESC).
+ * Fetch all published experience timeline items sorted latest to oldest.
  */
-export async function getPublishedExperience(): Promise<ExperienceDocument[]> {
+export const getPublishedExperience = cache(async (): Promise<ExperienceDocument[]> => {
   return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const { data, error } = await supabase
-        .from("experiences")
-        .select("*")
-        .eq("status", "published")
-        .order("start_date", { ascending: false })
-        .order("created_at", { ascending: false });
-
-      if (error) {
-        console.warn("[Supabase] getPublishedExperience query issue:", error.message);
-      } else if (data && data.length > 0) {
-        return data.map(mapExperienceFromDb);
+    return cachedPortfolioQuery(["public-experiences"], ["experience"], async () => {
+      if (isNeonConfigured()) {
+        try {
+          const rows = await neonQuery<ExperienceRow>(
+            "SELECT * FROM public.experiences WHERE status = 'published' ORDER BY start_date DESC, created_at DESC"
+          );
+          if (rows.length > 0) return rows.map(mapExperienceFromDb);
+        } catch (error) {
+          console.warn(
+            "[Neon] getPublishedExperience query issue:",
+            error instanceof Error ? error.message : error
+          );
+        }
       }
-    }
-    const store = getStore();
-    return store.experience
-      .filter((e) => e.status === "published")
-      .sort((a, b) => {
-        const timeA = parseDateForSort(a.startDate);
-        const timeB = parseDateForSort(b.startDate);
-        if (timeB !== timeA) return timeB - timeA;
-        return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
-      });
+      return getStore()
+        .experience.filter((e) => e.status === "published")
+        .sort((a, b) => {
+          const timeA = parseDateForSort(a.startDate);
+          const timeB = parseDateForSort(b.startDate);
+          if (timeB !== timeA) return timeB - timeA;
+          return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+        });
+    });
   }, "Failed to retrieve published experience");
-}
+});
 
 /**
- * Fetches the unified dynamic chronological timeline for the Experience page.
- * Retrieves all published experiences from Supabase / store (sorted start_date DESC, created_at DESC).
- * Seamlessly integrates approved canonical education milestones from the portfolio system
- * if not already stored in experiences, preventing data duplication.
+ * Fetches unified dynamic chronological timeline for Experience page.
  */
 export async function getPublishedExperienceTimeline(): Promise<ExperienceDocument[]> {
-  const experiences = await getPublishedExperience();
+  const experiences = [...(await getPublishedExperience())];
 
-  // Check if education already exists in the published experiences
   const hasEducation = experiences.some(
     (e) =>
       e.type === "education" ||
@@ -462,7 +443,7 @@ export async function getPublishedExperienceTimeline(): Promise<ExperienceDocume
       const endYear = periodParts[1]?.trim() || "2028";
       const isCurrent = eduItem.period.toLowerCase().includes("present");
 
-      const syntheticEduExp: ExperienceDocument = {
+      experiences.push({
         id: eduItem.id || "edu-sppu",
         _id: eduItem.id || "edu-sppu",
         type: "education",
@@ -486,13 +467,10 @@ export async function getPublishedExperienceTimeline(): Promise<ExperienceDocume
         status: "published",
         createdAt: new Date("2024-01-01T00:00:00.000Z"),
         updatedAt: new Date("2024-01-01T00:00:00.000Z"),
-      };
-
-      experiences.push(syntheticEduExp);
+      });
     }
   }
 
-  // Strictly sort by start_date DESC, created_at DESC
   return experiences.sort((a, b) => {
     const timeA = parseDateForSort(a.startDate);
     const timeB = parseDateForSort(b.startDate);
@@ -503,9 +481,10 @@ export async function getPublishedExperienceTimeline(): Promise<ExperienceDocume
 
 /**
  * Resolves operational evidence metrics from published experience records.
- * Supports 0 -> N metrics dynamically while strictly preserving approved data.
  */
-export function getPublishedOperationalEvidence(experiences: ExperienceDocument[]): OperationalEvidenceItem[] {
+export function getPublishedOperationalEvidence(
+  experiences: ExperienceDocument[]
+): OperationalEvidenceItem[] {
   const items: OperationalEvidenceItem[] = [];
 
   for (const exp of experiences) {
@@ -611,266 +590,272 @@ export function getPublishedOperationalEvidence(experiences: ExperienceDocument[
     }
   }
 
-  // Deduplicate by label and sort by order
   const uniqueItems = Array.from(new Map(items.map((i) => [i.label, i])).values());
   return uniqueItems.sort((a, b) => a.order - b.order);
 }
 
 /**
- * Fetch published achievements sorted by order ascending from Supabase PostgreSQL.
+ * Fetch published achievements sorted by order ascending from Neon PostgreSQL.
  */
-export async function getPublishedAchievements(options?: {
-  featuredOnly?: boolean;
-}): Promise<AchievementDocument[]> {
-  return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      let query = supabase
-        .from("achievements")
-        .select("*")
-        .eq("status", "published")
-        .order("order", { ascending: true });
-
-      if (options?.featuredOnly) {
-        query = query.eq("featured", true);
-      }
-      const { data, error } = await query;
-      if (error) {
-        console.warn("[Supabase] getPublishedAchievements query issue:", error.message);
-      } else if (data && data.length > 0) {
-        return data.map(mapAchievementFromDb);
-      }
-    }
-    const store = getStore();
-    let items = store.achievements.filter((a) => a.status === "published");
-    if (options?.featuredOnly) {
-      items = items.filter((a) => a.featured === true);
-    }
-    return items.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-  }, "Failed to retrieve published achievements");
-}
+export const getPublishedAchievements = cache(
+  async (options?: { featuredOnly?: boolean }): Promise<AchievementDocument[]> => {
+    return withDatabaseErrorHandling(async () => {
+      const featuredOnly = Boolean(options?.featuredOnly);
+      return cachedPortfolioQuery(
+        ["public-achievements", String(featuredOnly)],
+        ["achievements"],
+        async () => {
+          if (isNeonConfigured()) {
+            try {
+              const rows = featuredOnly
+                ? await neonQuery<AchievementRow>(
+                    `SELECT * FROM public.achievements WHERE status = 'published' AND featured = true ORDER BY COALESCE("order", display_order, 0) ASC`
+                  )
+                : await neonQuery<AchievementRow>(
+                    `SELECT * FROM public.achievements WHERE status = 'published' ORDER BY COALESCE("order", display_order, 0) ASC`
+                  );
+              if (rows.length > 0) return rows.map(mapAchievementFromDb);
+            } catch (error) {
+              console.warn(
+                "[Neon] getPublishedAchievements query issue:",
+                error instanceof Error ? error.message : error
+              );
+            }
+          }
+          let items = getStore().achievements.filter((a) => a.status === "published");
+          if (featuredOnly) {
+            items = items.filter((a) => a.featured === true);
+          }
+          return items.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+        }
+      );
+    }, "Failed to retrieve published achievements");
+  }
+);
 
 /**
- * Fetch the latest published certifications for the Home page preview (max 2 records).
- * Strict query: status = 'published' ORDER BY issue_date DESC, created_at DESC LIMIT 2
+ * Fetch latest published certifications for Home page preview.
  */
-export async function getLatestPublishedCertifications(limit: number = 2): Promise<CertificationDocument[]> {
-  return withDatabaseErrorHandling(async () => {
-    const safeLimit = Math.max(1, Math.min(limit, 10));
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const { data, error } = await supabase
-        .from("certifications")
-        .select("*")
-        .eq("status", "published")
-        .order("issue_date", { ascending: false })
-        .order("created_at", { ascending: false })
-        .limit(safeLimit);
-
-      if (error) {
-        console.warn("[Supabase] getLatestPublishedCertifications query issue:", error.message);
-      } else if (data && data.length > 0) {
-        return data.map(mapCertificationFromDb);
-      }
-    }
-    const store = getStore();
-    const items = store.certifications.filter((c) => c.status === "published");
-    return items
-      .sort((a, b) => {
-        const dateA = parseDateForSort(a.issueDate || a.date);
-        const dateB = parseDateForSort(b.issueDate || b.date);
-        if (dateB !== dateA) return dateB - dateA;
-        const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-        const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-        return timeB - timeA;
-      })
-      .slice(0, safeLimit);
-  }, "Failed to retrieve latest published certifications");
-}
+export const getLatestPublishedCertifications = cache(
+  async (limit: number = 2): Promise<CertificationDocument[]> => {
+    return withDatabaseErrorHandling(async () => {
+      const safeLimit = Math.max(1, Math.min(limit, 10));
+      return cachedPortfolioQuery(
+        ["public-latest-certifications", String(safeLimit)],
+        ["certifications"],
+        async () => {
+          if (isNeonConfigured()) {
+            try {
+              const rows = await neonQuery<CertificationRow>(
+                "SELECT * FROM public.certifications WHERE status = 'published' ORDER BY issue_date DESC NULLS LAST, created_at DESC LIMIT $1",
+                [safeLimit]
+              );
+              if (rows.length > 0) return rows.map(mapCertificationFromDb);
+            } catch (error) {
+              console.warn(
+                "[Neon] getLatestPublishedCertifications query issue:",
+                error instanceof Error ? error.message : error
+              );
+            }
+          }
+          return getStore()
+            .certifications.filter((c) => c.status === "published")
+            .sort((a, b) => {
+              const dateA = parseDateForSort(a.issueDate || a.date);
+              const dateB = parseDateForSort(b.issueDate || b.date);
+              if (dateB !== dateA) return dateB - dateA;
+              const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+              const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+              return timeB - timeA;
+            })
+            .slice(0, safeLimit);
+        }
+      );
+    }, "Failed to retrieve latest published certifications");
+  }
+);
 
 /**
- * Fetch published certifications sorted latest → oldest (issue_date DESC, created_at DESC) from Supabase PostgreSQL.
+ * Fetch published certifications sorted latest to oldest.
  */
-export async function getPublishedCertifications(options?: {
-  featuredOnly?: boolean;
-  limit?: number;
-}): Promise<CertificationDocument[]> {
-  return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      let query = supabase
-        .from("certifications")
-        .select("*")
-        .eq("status", "published")
-        .order("issue_date", { ascending: false })
-        .order("created_at", { ascending: false });
+export const getPublishedCertifications = cache(
+  async (options?: {
+    featuredOnly?: boolean;
+    limit?: number;
+  }): Promise<CertificationDocument[]> => {
+    return withDatabaseErrorHandling(async () => {
+      const featuredOnly = Boolean(options?.featuredOnly);
+      const limit = options?.limit ? Math.max(1, Math.min(options.limit, MAX_PUBLIC_LIMIT)) : null;
+      return cachedPortfolioQuery(
+        ["public-certifications", String(featuredOnly), String(limit ?? "all")],
+        ["certifications"],
+        async () => {
+          if (isNeonConfigured()) {
+            try {
+              const params: unknown[] = [];
+              let sql = "SELECT * FROM public.certifications WHERE status = 'published'";
+              if (featuredOnly) {
+                sql += " AND featured = true";
+              }
+              sql += " ORDER BY issue_date DESC NULLS LAST, created_at DESC";
+              if (limit) {
+                params.push(limit);
+                sql += ` LIMIT $${params.length}`;
+              }
+              const rows = await neonQuery<CertificationRow>(sql, params);
+              if (rows.length > 0) return rows.map(mapCertificationFromDb);
+            } catch (error) {
+              console.warn(
+                "[Neon] getPublishedCertifications query issue:",
+                error instanceof Error ? error.message : error
+              );
+            }
+          }
+          let items = getStore().certifications.filter((c) => c.status === "published");
+          if (featuredOnly) {
+            items = items.filter((c) => c.featured === true);
+          }
+          const sorted = items.sort((a, b) => {
+            const dateA = parseDateForSort(a.issueDate || a.date);
+            const dateB = parseDateForSort(b.issueDate || b.date);
+            if (dateB !== dateA) return dateB - dateA;
+            const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+            const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+            return timeB - timeA;
+          });
+          return limit ? sorted.slice(0, limit) : sorted;
+        }
+      );
+    }, "Failed to retrieve published certifications");
+  }
+);
 
-      if (options?.featuredOnly) {
-        query = query.eq("featured", true);
+/**
+ * Fetch published key metrics sorted by order ascending from Neon PostgreSQL.
+ */
+export const getPublishedMetrics = cache(
+  async (options?: { featuredOnly?: boolean }): Promise<MetricDocument[]> => {
+    return withDatabaseErrorHandling(async () => {
+      const featuredOnly = Boolean(options?.featuredOnly);
+      return cachedPortfolioQuery(["public-metrics", String(featuredOnly)], ["metrics"], async () => {
+        if (isNeonConfigured()) {
+          try {
+            const rows = featuredOnly
+              ? await neonQuery<MetricRow>(
+                  `SELECT * FROM public.metrics WHERE status = 'published' AND featured = true ORDER BY COALESCE("order", display_order, 0) ASC`
+                )
+              : await neonQuery<MetricRow>(
+                  `SELECT * FROM public.metrics WHERE status = 'published' ORDER BY COALESCE("order", display_order, 0) ASC`
+                );
+            if (rows.length > 0) return rows.map(mapMetricFromDb);
+          } catch (error) {
+            console.warn(
+              "[Neon] getPublishedMetrics query issue:",
+              error instanceof Error ? error.message : error
+            );
+          }
+        }
+        let items = getStore().metrics.filter((m) => m.status === "published");
+        if (featuredOnly) {
+          items = items.filter((m) => m.featured === true);
+        }
+        return items.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+      });
+    }, "Failed to retrieve published metrics");
+  }
+);
+
+/**
+ * Fetch public contact settings and social links from Neon PostgreSQL.
+ */
+export const getPublishedContactSettings = cache(
+  async (): Promise<ContactSettingsDocument | null> => {
+    return withDatabaseErrorHandling(async () => {
+      return cachedPortfolioQuery(["public-contact-settings"], ["contact-settings"], async () => {
+        if (isNeonConfigured()) {
+          try {
+            const row = await neonQueryOne<ContactSettingsRow>(
+              "SELECT * FROM public.contact_settings LIMIT 1"
+            );
+            if (row) return mapContactSettingsFromDb(row);
+          } catch (error) {
+            console.warn(
+              "[Neon] getPublishedContactSettings query issue:",
+              error instanceof Error ? error.message : error
+            );
+          }
+        }
+        return getStore().contactSettings || null;
+      });
+    }, "Failed to retrieve contact settings");
+  }
+);
+
+/**
+ * Fetch current active resume metadata for download from Neon PostgreSQL.
+ */
+export const getActiveResume = cache(async (): Promise<ResumeMetadataDocument | null> => {
+  return withDatabaseErrorHandling(async () => {
+    return cachedPortfolioQuery(["public-active-resume"], ["resumes"], async () => {
+      if (isNeonConfigured()) {
+        try {
+          const row = await neonQueryOne<ResumeRow>(
+            "SELECT * FROM public.resumes WHERE active = true AND archived = false AND download_enabled = true LIMIT 1"
+          );
+          if (row) return mapResumeFromDb(row);
+        } catch (error) {
+          console.warn("[Neon] getActiveResume query issue:", error instanceof Error ? error.message : error);
+        }
       }
-      if (options?.limit) {
-        query = query.limit(options.limit);
-      }
-      const { data, error } = await query;
-      if (error) {
-        console.warn("[Supabase] getPublishedCertifications query issue:", error.message);
-      } else if (data && data.length > 0) {
-        return data.map(mapCertificationFromDb);
-      }
-    }
-    const store = getStore();
-    let items = store.certifications.filter((c) => c.status === "published");
-    if (options?.featuredOnly) {
-      items = items.filter((c) => c.featured === true);
-    }
-    const sorted = items.sort((a, b) => {
-      const dateA = parseDateForSort(a.issueDate || a.date);
-      const dateB = parseDateForSort(b.issueDate || b.date);
-      if (dateB !== dateA) return dateB - dateA;
-      const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-      const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-      return timeB - timeA;
+      return (
+        getStore().resumes.find((r) => r.active && !r.archived && r.downloadEnabled) || null
+      );
     });
-    if (options?.limit) {
-      return sorted.slice(0, options.limit);
-    }
-    return sorted;
-  }, "Failed to retrieve published certifications");
-}
-
-/**
- * Fetch published key metrics sorted by order ascending from Supabase PostgreSQL.
- */
-export async function getPublishedMetrics(options?: {
-  featuredOnly?: boolean;
-}): Promise<MetricDocument[]> {
-  return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      let query = supabase
-        .from("metrics")
-        .select("*")
-        .eq("status", "published")
-        .order("order", { ascending: true });
-
-      if (options?.featuredOnly) {
-        query = query.eq("featured", true);
-      }
-      const { data, error } = await query;
-      if (error) {
-        console.warn("[Supabase] getPublishedMetrics query issue:", error.message);
-      } else if (data && data.length > 0) {
-        return data.map(mapMetricFromDb);
-      }
-    }
-    const store = getStore();
-    let items = store.metrics.filter((m) => m.status === "published");
-    if (options?.featuredOnly) {
-      items = items.filter((m) => m.featured === true);
-    }
-    return items.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-  }, "Failed to retrieve published metrics");
-}
-
-/**
- * Fetch public contact settings and social links from Supabase PostgreSQL.
- */
-export async function getPublishedContactSettings(): Promise<ContactSettingsDocument | null> {
-  return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const { data, error } = await supabase
-        .from("contact_settings")
-        .select("*")
-        .limit(1)
-        .maybeSingle();
-
-      if (error) {
-        console.warn("[Supabase] getPublishedContactSettings query issue:", error.message);
-      } else if (data) {
-        return mapContactSettingsFromDb(data);
-      }
-    }
-    const store = getStore();
-    return store.contactSettings || null;
-  }, "Failed to retrieve contact settings");
-}
-
-/**
- * Fetch current active resume metadata for download from Supabase PostgreSQL.
- */
-export async function getActiveResume(): Promise<ResumeMetadataDocument | null> {
-  return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const { data, error } = await supabase
-        .from("resumes")
-        .select("*")
-        .eq("active", true)
-        .eq("archived", false)
-        .eq("download_enabled", true)
-        .limit(1)
-        .maybeSingle();
-
-      if (error) {
-        console.warn("[Supabase] getActiveResume query issue:", error.message);
-      } else if (data) {
-        return mapResumeFromDb(data);
-      }
-    }
-    const store = getStore();
-    const resume = store.resumes.find((r) => r.active && !r.archived && r.downloadEnabled);
-    return resume || null;
   }, "Failed to retrieve active resume");
-}
+});
 
 /**
- * Fetch global SEO metadata from Supabase PostgreSQL.
+ * Fetch global SEO metadata from Neon PostgreSQL.
  */
-export async function getPublishedSeo(): Promise<SeoMetadataDocument | null> {
+export const getPublishedSeo = cache(async (): Promise<SeoMetadataDocument | null> => {
   return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const { data, error } = await supabase
-        .from("seo")
-        .select("*")
-        .limit(1)
-        .maybeSingle();
-
-      if (error) {
-        console.warn("[Supabase] getPublishedSeo query issue:", error.message);
-      } else if (data) {
-        return mapSeoFromDb(data);
+    return cachedPortfolioQuery(["public-seo"], ["seo"], async () => {
+      if (isNeonConfigured()) {
+        try {
+          const row = await neonQueryOne<SeoRow>("SELECT * FROM public.seo LIMIT 1");
+          if (row) return mapSeoFromDb(row);
+        } catch (error) {
+          console.warn("[Neon] getPublishedSeo query issue:", error instanceof Error ? error.message : error);
+        }
       }
-    }
-    const store = getStore();
-    return store.seo || null;
+      return getStore().seo || null;
+    });
   }, "Failed to retrieve SEO metadata");
-}
+});
 
 /**
- * Fetch site content elements (footer, global CTA, microcopy) from Supabase PostgreSQL.
+ * Fetch site content elements (footer, global CTA, section configs) from Neon PostgreSQL.
  */
-export async function getPublishedSiteContent(): Promise<SiteContentDocument | null> {
+export const getPublishedSiteContent = cache(async (): Promise<SiteContentDocument | null> => {
   return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const { data, error } = await supabase
-        .from("site_content")
-        .select("*")
-        .limit(1)
-        .maybeSingle();
-
-      if (error) {
-        console.warn("[Supabase] getPublishedSiteContent query issue:", error.message);
-      } else if (data) {
-        return mapSiteContentFromDb(data);
+    return cachedPortfolioQuery(["public-site-content"], ["site-content"], async () => {
+      if (isNeonConfigured()) {
+        try {
+          const row = await neonQueryOne<SiteContentRow>(
+            "SELECT * FROM public.site_content LIMIT 1"
+          );
+          if (row) return mapSiteContentFromDb(row);
+        } catch (error) {
+          console.warn(
+            "[Neon] getPublishedSiteContent query issue:",
+            error instanceof Error ? error.message : error
+          );
+        }
       }
-    }
-    const store = getStore();
-    return store.siteContent || null;
+      return getStore().siteContent || null;
+    });
   }, "Failed to retrieve site content");
-}
+});
 
 export async function getPageHero(pageKey: string): Promise<PageHeroConfig | null> {
   const siteContent = await getPublishedSiteContent();
@@ -880,10 +865,6 @@ export async function getPageHero(pageKey: string): Promise<PageHeroConfig | nul
   return DEFAULT_PAGE_HEROES[pageKey] || null;
 }
 
-/**
- * Fetch published Featured Highlights section configuration from database.
- * Falls back to DEFAULT_FEATURED_SECTION if not configured yet.
- */
 export async function getPublishedFeaturedSection(): Promise<FeaturedSectionConfig> {
   const siteContent = await getPublishedSiteContent();
   if (siteContent?.featuredSection) {
@@ -892,10 +873,6 @@ export async function getPublishedFeaturedSection(): Promise<FeaturedSectionConf
   return DEFAULT_FEATURED_SECTION;
 }
 
-/**
- * Fetch published Technical Taxonomy section configuration from database.
- * Falls back to DEFAULT_TECHNICAL_TAXONOMY if not configured yet.
- */
 export async function getPublishedTechnicalTaxonomy(): Promise<TechnicalTaxonomyConfig> {
   const siteContent = await getPublishedSiteContent();
   if (siteContent?.technicalTaxonomy) {
@@ -904,10 +881,6 @@ export async function getPublishedTechnicalTaxonomy(): Promise<TechnicalTaxonomy
   return DEFAULT_TECHNICAL_TAXONOMY;
 }
 
-/**
- * Fetch published Verified Distinctions section configuration from database.
- * Falls back to DEFAULT_DISTINCTIONS_SECTION if not configured yet.
- */
 export async function getPublishedDistinctionsSection(): Promise<DistinctionsSectionConfig> {
   const siteContent = await getPublishedSiteContent();
   if (siteContent?.distinctionsSection) {
@@ -931,10 +904,6 @@ export async function getPublishedDistinctionsSection(): Promise<DistinctionsSec
   return DEFAULT_DISTINCTIONS_SECTION;
 }
 
-/**
- * Fetch published Open For Opportunities section configuration from database.
- * Falls back to DEFAULT_OPPORTUNITIES_SECTION if not configured yet.
- */
 export async function getPublishedOpportunitiesSection(): Promise<OpportunitiesSectionConfig> {
   const siteContent = await getPublishedSiteContent();
   if (siteContent?.opportunitiesSection) {
@@ -942,7 +911,8 @@ export async function getPublishedOpportunitiesSection(): Promise<OpportunitiesS
       ...DEFAULT_OPPORTUNITIES_SECTION,
       ...siteContent.opportunitiesSection,
       badges:
-        siteContent.opportunitiesSection.badges && siteContent.opportunitiesSection.badges.length > 0
+        siteContent.opportunitiesSection.badges &&
+        siteContent.opportunitiesSection.badges.length > 0
           ? siteContent.opportunitiesSection.badges
           : DEFAULT_OPPORTUNITIES_SECTION.badges,
     };
@@ -969,11 +939,7 @@ export interface PublishedFooterData {
   };
 }
 
-/**
- * Fetch published footer data, combining CMS configuration with dynamic data sources
- * (real project counts, real achievement counts, profile data, and social links).
- */
-export async function getPublishedFooterData(): Promise<PublishedFooterData> {
+export const getPublishedFooterData = cache(async (): Promise<PublishedFooterData> => {
   const [siteContent, profile, projects, achievements] = await Promise.all([
     getPublishedSiteContent(),
     getPublishedProfile(),
@@ -1004,15 +970,17 @@ export async function getPublishedFooterData(): Promise<PublishedFooterData> {
   };
 
   const projectCountNum = projects?.length ?? 10;
-  const projectsCountStr = config.metrics.projectsValue || (projectCountNum >= 10 ? `${projectCountNum}+` : `${projectCountNum}`);
+  const projectsCountStr =
+    config.metrics.projectsValue ||
+    (projectCountNum >= 10 ? `${projectCountNum}+` : `${projectCountNum}`);
 
   const awardCountNum = achievements?.length ?? 2;
   const awardsCountStr = config.metrics.awardsValue || `${awardCountNum}`;
-
   const opportunitiesStatus = config.metrics.opportunitiesValue || "Opportunities";
 
   const brandName = config.title || profile?.name || "Siddharth Varpe";
-  const professionalTitle = config.professionalTitle || profile?.title || "SOFTWARE ENGINEER | AI & FULL-STACK";
+  const professionalTitle =
+    config.professionalTitle || profile?.title || "SOFTWARE ENGINEER | AI & FULL-STACK";
   const description =
     config.description ||
     siteContent?.footerText ||
@@ -1039,27 +1007,22 @@ export async function getPublishedFooterData(): Promise<PublishedFooterData> {
     },
     socialLinks,
   };
-}
+});
 
 export async function getPublishedFooterSection(): Promise<FooterSectionConfig> {
   const data = await getPublishedFooterData();
   return data.config;
 }
 
-/**
- * Fetch published About Page data combining CMS configuration with dynamic data sources
- * (real project counts, real achievement counts, profile data, experiences, and education).
- */
-export async function getPublishedAboutPageData(): Promise<PublishedAboutPageData> {
-  const [siteContent, profile, about, projects, achievements, certifications] =
-    await Promise.all([
-      getPublishedSiteContent(),
-      getPublishedProfile(),
-      getPublishedAbout(),
-      getPublishedProjects(),
-      getPublishedAchievements(),
-      getPublishedCertifications(),
-    ]);
+export const getPublishedAboutPageData = cache(async (): Promise<PublishedAboutPageData> => {
+  const [siteContent, profile, about, projects, achievements, certifications] = await Promise.all([
+    getPublishedSiteContent(),
+    getPublishedProfile(),
+    getPublishedAbout(),
+    getPublishedProjects(),
+    getPublishedAchievements(),
+    getPublishedCertifications(),
+  ]);
 
   const rawConfig = siteContent?.aboutSection;
   const config: AboutSectionConfig = {
@@ -1095,8 +1058,8 @@ export async function getPublishedAboutPageData(): Promise<PublishedAboutPageDat
     ).map((t) => {
       if (
         t.category === "education" &&
-        (t.organization.includes("Savitribai Phule Pune University") &&
-          !t.organization.includes("Ajeenkya"))
+        t.organization.includes("Savitribai Phule Pune University") &&
+        !t.organization.includes("Ajeenkya")
       ) {
         return {
           ...t,
@@ -1112,7 +1075,6 @@ export async function getPublishedAboutPageData(): Promise<PublishedAboutPageDat
         : DEFAULT_ABOUT_SECTION.pillars,
   };
 
-  // Sync profile details if default or missing
   if (!rawConfig?.personalDetails?.location && profile?.location) {
     config.personalDetails.location = profile.location;
   }
@@ -1126,7 +1088,6 @@ export async function getPublishedAboutPageData(): Promise<PublishedAboutPageDat
     config.backgroundSection.quote = about.philosophy;
   }
 
-  // Calculate dynamic metrics
   const projectCountNum = projects?.length ?? 10;
   const achievementCountNum = achievements?.length ?? 2;
   const certificationCountNum = certifications?.length ?? 3;
@@ -1160,39 +1121,32 @@ export async function getPublishedAboutPageData(): Promise<PublishedAboutPageDat
     about,
     metrics: resolvedMetrics,
   };
-}
+});
 
 export async function getPublishedAboutSection(): Promise<AboutSectionConfig> {
   const data = await getPublishedAboutPageData();
   return data.config;
 }
 
-
-/**
- * Calculate dynamic distinction metrics from REAL database data.
- * Zero hardcoding:
- * - Metric #1: University / Award Ranks (count of qualifying published achievements with a rank)
- * - Metric #2: Total published certifications count (e.g. "3+")
- * - Metric #3: Verified percentage (certifications with verificationUrl, credentialUrl, or credentialId)
- */
-export async function getDistinctionMetrics(): Promise<DistinctionMetrics> {
+export const getDistinctionMetrics = cache(async (): Promise<DistinctionMetrics> => {
   return withDatabaseErrorHandling(async () => {
     const [achievements, certifications] = await Promise.all([
       getPublishedAchievements(),
       getPublishedCertifications(),
     ]);
 
-    // Metric #1: Count of qualifying rank records in achievements
     const ranksCount = achievements.filter(
       (a) => a.status === "published" && Boolean(a.rank && a.rank.trim().length > 0)
     ).length;
 
-    // Metric #2: Count of published certifications
     const certificationsCount = certifications.length;
 
-    // Metric #3: % Verified credentials
-    const verifiedCount = certifications.filter(
-      (c) => Boolean((c.credentialId && c.credentialId.trim()) || (c.credentialUrl && c.credentialUrl.trim()) || (c.verificationUrl && c.verificationUrl.trim()))
+    const verifiedCount = certifications.filter((c) =>
+      Boolean(
+        (c.credentialId && c.credentialId.trim()) ||
+          (c.credentialUrl && c.credentialUrl.trim()) ||
+          (c.verificationUrl && c.verificationUrl.trim())
+      )
     ).length;
 
     const verifiedPercentage =
@@ -1204,12 +1158,10 @@ export async function getDistinctionMetrics(): Promise<DistinctionMetrics> {
       verifiedPercentage,
     };
   }, "Failed to calculate distinction metrics");
-}
-
+});
 
 /**
- * Persist incoming contact message into Supabase PostgreSQL.
- * CRITICAL RELIABILITY RULE: Database persistence happens BEFORE any email notification attempts.
+ * Persist incoming contact message into Neon PostgreSQL.
  */
 export async function saveContactMessage(data: {
   name: string;
@@ -1237,44 +1189,39 @@ export async function saveContactMessage(data: {
       createdAt: now,
     };
 
-    if (data.ipHash) {
-      newDoc.ipHash = data.ipHash;
-    }
-    if (data.userAgent) {
-      newDoc.userAgent = data.userAgent.slice(0, 300);
-    }
+    if (data.ipHash) newDoc.ipHash = data.ipHash;
+    if (data.userAgent) newDoc.userAgent = data.userAgent.slice(0, 300);
 
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const dbPayload = {
-        id,
-        name: newDoc.name,
-        email: newDoc.email,
-        subject: newDoc.subject || null,
-        message: newDoc.message,
-        status: newDoc.status,
-        email_delivery_status: newDoc.emailDeliveryStatus,
-        turnstile_verified: newDoc.turnstileVerified,
-        ip_hash: newDoc.ipHash || null,
-        user_agent: newDoc.userAgent || null,
-        created_at: now.toISOString(),
-      };
-      const { error } = await supabase.from("contact_messages").insert(dbPayload);
-      if (error) {
-        console.error("[Supabase Error] Failed to insert contact message:", error.message);
+    if (isNeonConfigured()) {
+      try {
+        await neonInsert("contact_messages", {
+          id,
+          name: newDoc.name,
+          email: newDoc.email,
+          subject: newDoc.subject || null,
+          message: newDoc.message,
+          status: newDoc.status,
+          email_delivery_status: newDoc.emailDeliveryStatus,
+          turnstile_verified: newDoc.turnstileVerified,
+          ip_hash: newDoc.ipHash || null,
+          user_agent: newDoc.userAgent || null,
+          created_at: now.toISOString(),
+        });
+      } catch (error) {
+        console.error(
+          "[Neon Error] Failed to insert contact message:",
+          error instanceof Error ? error.message : error
+        );
       }
     }
 
-    // Maintain in-memory sync
-    const store = getStore();
-    store.contactMessages.unshift(newDoc);
+    getStore().contactMessages.unshift(newDoc);
     return newDoc;
   }, "Failed to save contact message to database");
 }
 
 /**
  * Record email delivery notification status for a stored contact message.
- * Never throws away or removes the stored message on delivery failure.
  */
 export async function updateContactMessageDelivery(
   id: string,
@@ -1284,19 +1231,21 @@ export async function updateContactMessageDelivery(
   }
 ): Promise<void> {
   return withDatabaseErrorHandling(async () => {
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      await supabase
-        .from("contact_messages")
-        .update({
+    if (isNeonConfigured()) {
+      try {
+        await neonUpdateBy("contact_messages", "id", id, {
           email_delivery_status: delivery.status,
           email_message_id: delivery.messageId || null,
-        })
-        .eq("id", id);
+        });
+      } catch (error) {
+        console.warn(
+          "[Neon] updateContactMessageDelivery warning:",
+          error instanceof Error ? error.message : error
+        );
+      }
     }
 
-    const store = getStore();
-    const msg = store.contactMessages.find((m) => m.id === id || m._id === id);
+    const msg = getStore().contactMessages.find((m) => m.id === id || m._id === id);
     if (msg) {
       msg.emailDeliveryStatus = delivery.status;
       if (delivery.messageId) {

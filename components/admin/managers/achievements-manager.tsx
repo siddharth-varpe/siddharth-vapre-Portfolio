@@ -219,7 +219,7 @@ export function AchievementsManager({ initialAchievements }: AchievementsManager
                       <span
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono ${
                           item.status === "published"
-                            ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                            ? "bg-blue-500/10 text-blue-400 border border-blue-500/20"
                             : item.status === "draft"
                             ? "bg-amber-500/10 text-amber-400 border border-amber-500/20"
                             : "bg-zinc-800 text-zinc-400"

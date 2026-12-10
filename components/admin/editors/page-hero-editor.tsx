@@ -172,7 +172,7 @@ export function PageHeroEditor({ initialHeroes }: PageHeroEditorProps) {
                 data-testid="hero-enabled-toggle"
                 onClick={() => updateCurrentHero({ enabled: !currentHero.enabled })}
                 className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-zinc-950 ${
-                  currentHero.enabled ? "bg-emerald-600" : "bg-zinc-700"
+                  currentHero.enabled ? "bg-blue-600" : "bg-zinc-700"
                 }`}
               >
                 <span
@@ -181,7 +181,7 @@ export function PageHeroEditor({ initialHeroes }: PageHeroEditorProps) {
                   }`}
                 />
               </button>
-              <span className={`text-xs font-mono font-medium ${currentHero.enabled ? "text-emerald-400" : "text-zinc-500"}`}>
+              <span className={`text-xs font-mono font-medium ${currentHero.enabled ? "text-blue-400" : "text-zinc-500"}`}>
                 {currentHero.enabled ? "Active" : "Disabled"}
               </span>
             </div>

@@ -3,9 +3,9 @@ import type { FeaturedSectionConfig } from "@/types/models";
 export const DEFAULT_FEATURED_SECTION: FeaturedSectionConfig = {
   enabled: true,
   eyebrow: "FEATURED",
-  title: "Featured Highlights",
+  title: "Selected Work & Recognition",
   description:
-    "A quick look at the work, experience and achievements I'm most proud of. More projects, certifications and contributions on the dedicated page.",
+    "A quick look at the projects, experience and achievements that define my journey.",
   ctaText: "View All Featured",
   ctaLink: "/projects",
   items: [
@@ -55,12 +55,12 @@ export const DEFAULT_FEATURED_SECTION: FeaturedSectionConfig = {
       title: "Software Developer Intern",
       subtitle: "Opstech Solution Pvt Ltd",
       metadata: {
-        location: "Pune, Maharashtra (Hybrid)",
-        duration: "Jul 2026 – Sep 2026 (3 Months)",
+        location: "Pune, Maharashtra (On-Site)",
+        duration: "Jul 2026 – Sep 2026",
       },
       description:
         "Working on real-world web applications, feature implementation and bug fixes. Gaining hands-on experience with industry practices and development workflow.",
-      tags: ["React", "Node.js", "MySQL", "Git", "REST APIs"],
+      tags: ["React", "Node.js", "MySQL", "REST APIs"],
       image: {
         url: "/images/featured/opstech-preview.png",
         alt: "Opstech Solution office workspace",
@@ -93,6 +93,7 @@ export const DEFAULT_FEATURED_SECTION: FeaturedSectionConfig = {
       },
       description:
         "Secured 2nd rank in the prompt engineering competition, showcasing my skills in AI, creativity and problem solving.",
+      tags: ["AI", "Prompt Engineering", "Competition"],
       image: {
         url: "/images/featured/prompt-engineering-preview.png",
         alt: "Prompt Engineering Competition 2nd Rank award presentation",
@@ -123,11 +124,12 @@ export const DEFAULT_FEATURED_SECTION: FeaturedSectionConfig = {
       },
       description:
         "Completed Google's Generative AI professional certification, covering foundation models, prompt design and real-world applications.",
+      tags: ["GenAI", "Prompt Design", "AI Models"],
       image: {
         url: "/images/featured/google-genai-cert.png",
         alt: "Google Generative AI Professional Certificate",
         visible: true,
-        position: "right",
+        position: "contain",
       },
       primaryCta: {
         text: "View Certificate",

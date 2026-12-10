@@ -1,8 +1,24 @@
 "use client";
 
 import * as React from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { cn } from "@/lib/utils";
+
+/* ------------------------------------------------------------------------- */
+/* 0. HYDRATION-SAFE REDUCED MOTION HOOK                                     */
+/* Returns `false` during SSR & initial hydration pass so server HTML and    */
+/* client DOM match identically, then syncs OS prefers-reduced-motion.       */
+/* ------------------------------------------------------------------------- */
+export function useSafeReducedMotion(): boolean {
+  const prefersReduced = useReducedMotion();
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  return mounted ? Boolean(prefersReduced) : false;
+}
 
 /* ------------------------------------------------------------------------- */
 /* 1. REVEAL PRIMITIVE                                                       */
@@ -18,11 +34,11 @@ interface RevealProps {
 export function Reveal({
   children,
   delay = 0,
-  duration = 0.45,
-  yOffset = 16,
+  duration = 0.42,
+  yOffset = 14,
   className = "",
 }: RevealProps) {
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useSafeReducedMotion();
 
   if (shouldReduceMotion) {
     return <div className={className}>{children}</div>;
@@ -32,7 +48,7 @@ export function Reveal({
     <motion.div
       initial={{ opacity: 0, y: yOffset }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-40px" }}
+      viewport={{ once: true, amount: 0.08 }}
       transition={{
         duration,
         delay,
@@ -42,6 +58,44 @@ export function Reveal({
     >
       {children}
     </motion.div>
+  );
+}
+
+/* ------------------------------------------------------------------------- */
+/* 1B. SCROLL FLOAT (SUBTLE CONTINUOUS PARALLAX DRIFT ON SCROLL)             */
+/* ------------------------------------------------------------------------- */
+interface ScrollFloatProps {
+  children: React.ReactNode;
+  yRange?: [number, number];
+  className?: string;
+}
+
+/**
+ * Lightweight GPU-accelerated vertical scroll drift for decorative accents.
+ * Preserves outer positioning via `className` and respects reduced-motion preferences.
+ */
+export function ScrollFloat({
+  children,
+  yRange = [-18, 18],
+  className = "",
+}: ScrollFloatProps) {
+  const shouldReduceMotion = useSafeReducedMotion();
+  const ref = React.useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+  const y = useTransform(scrollYProgress, [0, 1], yRange);
+
+  return (
+    <div ref={ref} className={className}>
+      <motion.div
+        style={shouldReduceMotion ? undefined : { y }}
+        className="h-full w-full will-change-transform"
+      >
+        {children}
+      </motion.div>
+    </div>
   );
 }
 
@@ -57,9 +111,9 @@ interface StaggerGroupProps {
 export function StaggerGroup({
   children,
   className = "",
-  staggerDelay = 0.08,
+  staggerDelay = 0.06,
 }: StaggerGroupProps) {
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useSafeReducedMotion();
 
   if (shouldReduceMotion) {
     return <div className={className}>{children}</div>;
@@ -69,7 +123,7 @@ export function StaggerGroup({
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, margin: "-50px" }}
+      viewport={{ once: true, amount: 0.08 }}
       variants={{
         hidden: { opacity: 0 },
         visible: {
@@ -92,7 +146,7 @@ interface StaggerItemProps {
 }
 
 export function StaggerItem({ children, className = "" }: StaggerItemProps) {
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useSafeReducedMotion();
 
   if (shouldReduceMotion) {
     return <div className={className}>{children}</div>;
@@ -101,12 +155,12 @@ export function StaggerItem({ children, className = "" }: StaggerItemProps) {
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 14 },
+        hidden: { opacity: 0, y: 12 },
         visible: {
           opacity: 1,
           y: 0,
           transition: {
-            duration: 0.4,
+            duration: 0.38,
             ease: [0.21, 0.47, 0.32, 0.98],
           },
         },
@@ -127,7 +181,7 @@ interface HoverCardProps {
 }
 
 export function HoverCard({ children, className = "" }: HoverCardProps) {
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useSafeReducedMotion();
 
   if (shouldReduceMotion) {
     return <div className={className}>{children}</div>;
@@ -135,7 +189,7 @@ export function HoverCard({ children, className = "" }: HoverCardProps) {
 
   return (
     <motion.div
-      whileHover={{ y: -3, transition: { duration: 0.2, ease: "easeOut" } }}
+      whileHover={{ y: -2, transition: { duration: 0.18, ease: "easeOut" } }}
       className={className}
     >
       {children}
@@ -156,60 +210,12 @@ interface SpotlightCardProps extends React.HTMLAttributes<HTMLDivElement> {
 export function SpotlightCard({
   children,
   className = "",
-  spotlightColor = "rgba(59, 130, 246, 0.08)",
   ...props
 }: SpotlightCardProps) {
-  const divRef = React.useRef<HTMLDivElement>(null);
-  const [isFocused, setIsFocused] = React.useState(false);
-  const [position, setPosition] = React.useState({ x: 0, y: 0 });
-  const [opacity, setOpacity] = React.useState(0);
-  const shouldReduceMotion = useReducedMotion();
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!divRef.current || shouldReduceMotion) return;
-    const rect = divRef.current.getBoundingClientRect();
-    setPosition({ x: e.clientX - rect.left, y: e.clientY - rect.top });
-  };
-
-  const handleFocus = () => {
-    setIsFocused(true);
-    setOpacity(1);
-  };
-
-  const handleBlur = () => {
-    setIsFocused(false);
-    setOpacity(0);
-  };
-
-  const handleMouseEnter = () => {
-    setOpacity(1);
-  };
-
-  const handleMouseLeave = () => {
-    setOpacity(0);
-  };
-
+  const divProps = { ...props };
+  delete divProps.spotlightColor;
   return (
-    <div
-      ref={divRef}
-      onMouseMove={handleMouseMove}
-      onFocus={handleFocus}
-      onBlur={handleBlur}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-      className={cn("relative overflow-hidden", className)}
-      {...props}
-    >
-      {!shouldReduceMotion && (
-        <div
-          className="pointer-events-none absolute -inset-px transition-opacity duration-300 z-10"
-          style={{
-            opacity: isFocused ? 1 : opacity,
-            background: `radial-gradient(400px circle at ${position.x}px ${position.y}px, ${spotlightColor}, transparent 70%)`,
-          }}
-          aria-hidden="true"
-        />
-      )}
+    <div className={cn("relative overflow-hidden", className)} {...divProps}>
       {children}
     </div>
   );
@@ -223,7 +229,7 @@ interface AnimatedDividerProps {
 }
 
 export function AnimatedDivider({ className = "" }: AnimatedDividerProps) {
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useSafeReducedMotion();
 
   if (shouldReduceMotion) {
     return <div className={cn("h-px w-full bg-border", className)} />;
@@ -236,7 +242,7 @@ export function AnimatedDivider({ className = "" }: AnimatedDividerProps) {
       viewport={{ once: true }}
       transition={{ duration: 0.6, ease: [0.21, 0.47, 0.32, 0.98] }}
       className={cn(
-        "h-px w-full origin-left bg-gradient-to-r from-border via-blue-500/30 to-border",
+        "h-px w-full origin-left bg-border",
         className
       )}
       aria-hidden="true"
@@ -256,16 +262,16 @@ export function StatusBeacon({
   status = "live",
   className = "",
 }: StatusBeaconProps) {
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useSafeReducedMotion();
 
   const colorMap = {
-    live: "bg-emerald-400 text-emerald-400",
+    live: "bg-blue-500 text-blue-500",
     busy: "bg-amber-400 text-amber-400",
     idle: "bg-blue-400 text-blue-400",
   };
 
   const pingColorMap = {
-    live: "bg-emerald-400/70",
+    live: "bg-blue-500/70",
     busy: "bg-amber-400/70",
     idle: "bg-blue-400/70",
   };
@@ -285,7 +291,7 @@ export function StatusBeacon({
       )}
       <span
         className={cn(
-          "relative inline-flex h-1.5 w-1.5 rounded-full shadow-[0_0_6px_currentColor]",
+          "relative inline-flex h-1.5 w-1.5 rounded-full",
           colorMap[status]
         )}
       />

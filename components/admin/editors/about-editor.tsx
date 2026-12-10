@@ -1229,7 +1229,7 @@ export function AboutEditor({ initialData, initialSectionConfig }: AboutEditorPr
       {/* Save Action Footer */}
       <div className="flex items-center justify-between pt-4 border-t border-zinc-800">
         <div className="text-xs text-zinc-400">
-          Changes will instantly update both Supabase PostgreSQL and local published cache.
+          Changes will instantly update both Neon PostgreSQL and published cache.
         </div>
         <button
           type="submit"

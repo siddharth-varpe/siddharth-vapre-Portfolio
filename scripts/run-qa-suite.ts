@@ -284,7 +284,7 @@ async function main() {
     if (!html.includes("Active Resume") || !html.includes("/api/resume/download")) {
       throw new Error("Footer missing accessible resume download action");
     }
-    if (!html.includes("ARCHITECTURE: NEXT.JS 15 • REACT 19 • POSTGRESQL • SUPABASE")) {
+    if (!html.includes("ARCHITECTURE: NEXT.JS 15 • REACT 19 • POSTGRESQL • NEON")) {
       throw new Error("Footer missing verified engineering architecture stamp");
     }
   });

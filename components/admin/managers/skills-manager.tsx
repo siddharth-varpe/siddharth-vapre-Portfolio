@@ -586,7 +586,7 @@ export function SkillsManager({
                           <span
                             className={`px-2 py-0.5 rounded-md text-[10px] font-mono uppercase ${
                               skill.status === "published"
-                                ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                                ? "bg-blue-500/15 text-blue-400 border border-blue-500/30"
                                 : "bg-zinc-800 text-zinc-400"
                             }`}
                           >
@@ -690,7 +690,7 @@ export function SkillsManager({
                     <span
                       className={`px-2 py-0.5 rounded-md text-[10px] font-mono ${
                         cat.enabled !== false
-                          ? "bg-emerald-500/10 text-emerald-400"
+                          ? "bg-blue-500/10 text-blue-400"
                           : "bg-zinc-900 text-zinc-500"
                       }`}
                     >

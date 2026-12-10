@@ -46,11 +46,11 @@ import type {
   ContactMessageRow,
   RevisionRow,
   ActivityLogRow,
-} from "@/lib/supabase/types";
+} from "@/lib/neon/types";
 
 /**
  * =============================================================================
- * Supabase PostgreSQL to Domain Model Mappers
+ * Neon PostgreSQL to Domain Model Mappers
  * =============================================================================
  * Translates snake_case PostgreSQL records to application camelCase domain models
  * and vice-versa with strong types.

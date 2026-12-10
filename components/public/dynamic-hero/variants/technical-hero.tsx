@@ -40,13 +40,13 @@ export function TechnicalHeroVariant({ config, className, children }: TechnicalH
 
           {/* Quick Domain Indicator Pills */}
           <div className="flex flex-wrap items-center gap-2 pt-1 font-mono text-xs text-foreground-muted">
-            <span className="px-2.5 py-1 rounded bg-blue-500/10 border border-blue-500/20 text-blue-400">
+            <span className="px-2.5 py-1 rounded bg-surface border border-border text-blue-500 dark:text-blue-400">
               Frontend Engineering
             </span>
-            <span className="px-2.5 py-1 rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
+            <span className="px-2.5 py-1 rounded bg-surface border border-border text-sky-500 dark:text-sky-400">
               Distributed Backend
             </span>
-            <span className="px-2.5 py-1 rounded bg-accent/10 border border-accent/20 text-accent">
+            <span className="px-2.5 py-1 rounded bg-surface border border-border text-accent">
               Applied AI &amp; ML
             </span>
             <span className="px-2.5 py-1 rounded bg-amber-500/10 border border-amber-500/20 text-amber-400">

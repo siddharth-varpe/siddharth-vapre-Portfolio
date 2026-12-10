@@ -3,9 +3,35 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
 
 @theme {
-  --font-sans: var(--font-geist-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --font-script: var(--font-caveat), "Caveat", cursive, sans-serif;
+  --font-sans: "Helvetica Neue", var(--font-helvetica-fallback), Arial, sans-serif;
+  --font-serif: "Helvetica Neue", var(--font-helvetica-fallback), Arial, sans-serif;
+  --font-mono: "Helvetica Neue", var(--font-helvetica-fallback), Arial, sans-serif;
+  --font-script: "Helvetica Neue", var(--font-helvetica-fallback), Arial, sans-serif;
+
+  /* Strict Helvetica Neue weight scale: Thin (100), Regular (400), Bold (700) */
+  --font-weight-thin: 100;
+  --font-weight-extralight: 100;
+  --font-weight-light: 100;
+  --font-weight-normal: 400;
+  --font-weight-medium: 400;
+  --font-weight-semibold: 700;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 700;
+  --font-weight-black: 700;
+
+  /* Strictly disable all box shadows across the design system */
+  --shadow: 0 0 #0000;
+  --shadow-2xs: 0 0 #0000;
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 0 #0000;
+  --shadow-xl: 0 0 #0000;
+  --shadow-2xl: 0 0 #0000;
+  --shadow-inner: 0 0 #0000;
+  --inset-shadow-2xs: 0 0 #0000;
+  --inset-shadow-xs: 0 0 #0000;
+  --inset-shadow-sm: 0 0 #0000;
 
   /* Surfaces */
   --color-background: var(--color-background);
@@ -63,8 +89,8 @@
   --color-accent-subtle: rgba(59, 130, 246, 0.1);
   --color-accent-glow: rgba(59, 130, 246, 0.25);
 
-  --color-success: #10b981;
-  --color-success-subtle: rgba(16, 185, 129, 0.1);
+  --color-success: #2563eb;
+  --color-success-subtle: rgba(37, 99, 235, 0.1);
   --color-warning: #f59e0b;
   --color-warning-subtle: rgba(245, 158, 11, 0.1);
   --color-error: #ef4444;
@@ -96,8 +122,8 @@
   --color-accent-subtle: rgba(37, 99, 235, 0.08);
   --color-accent-glow: rgba(37, 99, 235, 0.18);
 
-  --color-success: #059669;
-  --color-success-subtle: rgba(5, 150, 105, 0.1);
+  --color-success: #2563eb;
+  --color-success-subtle: rgba(37, 99, 235, 0.1);
   --color-warning: #d97706;
   --color-warning-subtle: rgba(217, 119, 6, 0.1);
   --color-error: #dc2626;
@@ -111,8 +137,14 @@
 html, body {
   margin: 0 !important;
   padding: 0 !important;
-  overflow-x: hidden;
+  overflow-x: clip;
   max-width: 100vw;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
@@ -140,9 +172,9 @@ body {
   border: 1px solid var(--color-border);
 }
 
-/* Atmospheric lighting accent highlight */
+/* Atmospheric lighting accent highlight (box-shadow strictly disabled) */
 .atmospheric-glow {
-  box-shadow: 0 0 40px -10px var(--color-accent-glow);
+  box-shadow: none;
 }
 
 /* Safe area insets & mobile touch utilities */

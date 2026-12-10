@@ -144,7 +144,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectPageProps)
             <span className="inline-flex items-center gap-1.5 font-semibold text-foreground text-xs">
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
-                  project.liveDemoUrl ? "bg-emerald-400" : "bg-accent"
+                  project.liveDemoUrl ? "bg-blue-500" : "bg-accent"
                 }`}
               />
               <span className="truncate">
@@ -192,7 +192,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectPageProps)
                     {metric}
                   </div>
                   <div className="flex items-center gap-1.5 pt-1 text-[11px] font-mono text-foreground-muted">
-                    <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                    <CheckCircle2 className="w-3 h-3 text-blue-500" />
                     <span>Verified Production Outcome</span>
                   </div>
                 </div>
@@ -225,7 +225,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectPageProps)
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
                   <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-slate-400/80" />
                   <span className="ml-2 text-[11px] text-foreground-secondary hidden sm:inline-block">
                     {project.title} — Interface
                   </span>
@@ -445,7 +445,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectPageProps)
                       key={idx}
                       className="flex items-start gap-2.5 p-4 rounded-lg border border-border bg-surface/70"
                     >
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-blue-500 flex-shrink-0 mt-0.5" />
                       <span className="text-xs sm:text-sm text-foreground leading-relaxed">
                         {impactItem}
                       </span>
@@ -499,7 +499,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectPageProps)
                 </div>
                 <div className="flex items-center justify-between py-1.5 border-b border-border/60">
                   <span className="text-foreground-muted">AUDIT STATE</span>
-                  <span className="text-emerald-400 font-semibold">VERIFIED RESUME</span>
+                  <span className="text-blue-500 font-semibold">VERIFIED RESUME</span>
                 </div>
                 <div className="flex items-center justify-between py-1.5">
                   <span className="text-foreground-muted">STATUS</span>

@@ -25,9 +25,9 @@ export function ProjectCard({ project, className = "" }: ProjectCardProps) {
   // Domain-specific badge accent color
   const getCategoryColor = (category: string) => {
     const cat = category.toLowerCase();
-    if (cat.includes("ai") || cat.includes("agri")) return "text-teal-600 dark:text-teal-400";
-    if (cat.includes("enterprise")) return "text-indigo-600 dark:text-indigo-400";
-    if (cat.includes("cyber") || cat.includes("security")) return "text-purple-600 dark:text-purple-400";
+    if (cat.includes("ai") || cat.includes("agri")) return "text-sky-600 dark:text-sky-400";
+    if (cat.includes("enterprise")) return "text-slate-600 dark:text-slate-300";
+    if (cat.includes("cyber") || cat.includes("security")) return "text-blue-600 dark:text-blue-400";
     if (cat.includes("web") || cat.includes("full-stack")) return "text-blue-600 dark:text-blue-400";
     return "text-blue-600 dark:text-blue-400";
   };

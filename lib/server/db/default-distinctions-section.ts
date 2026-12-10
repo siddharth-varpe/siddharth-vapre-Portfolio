@@ -6,14 +6,14 @@ export const DEFAULT_DISTINCTIONS_SECTION: DistinctionsSectionConfig = {
   titlePrimary: "Verified",
   titleAccent: "Distinctions",
   description:
-    "1st & 2nd Rank University Awards in Prompt Engineering, plus verified NxtWave certifications.",
-  sectionIcon: "award",
+    "University awards and professional certifications that recognize my skills and work.",
+  sectionIcon: "trophy",
   decorativeVisual: {
-    enabled: true,
+    enabled: false,
     trophyAssetUrl: "/images/distinctions/trophy-distinction-art.svg",
     certificateAssetUrl: "/images/distinctions/certificate-distinction-art.svg",
     position: "top-right",
-    mobileVisibility: "show",
+    mobileVisibility: "hide",
     opacityPreset: "medium",
     accentVariant: "gold",
   },

@@ -1,5 +1,6 @@
 import "server-only";
 import { auth } from "./index";
+import { isNeonConfigured, neonQueryOne } from "@/lib/neon/client";
 
 import crypto from "node:crypto";
 
@@ -25,7 +26,7 @@ export const BOOTSTRAP_ADMIN_DEFAULT_PASSWORD = (() => {
 /**
  * =============================================================================
  * Idempotently initializes the initial admin bootstrap account.
- * Works across both Supabase PostgreSQL and fallback in-memory auth store.
+ * Persists credentials directly in Neon PostgreSQL auth tables.
  * =============================================================================
  */
 
@@ -44,6 +45,20 @@ export async function ensureBootstrapAdmin(): Promise<{
   }
 
   try {
+    if (isNeonConfigured()) {
+      const existing = await neonQueryOne<{ id: string }>(
+        'SELECT "id" FROM public."user" WHERE "email" = $1 OR "username" = $2 LIMIT 1',
+        [BOOTSTRAP_ADMIN_EMAIL, BOOTSTRAP_ADMIN_USERNAME]
+      );
+      if (existing) {
+        adminBootstrapped = true;
+        return {
+          created: false,
+          message: "Admin account already exists. Bootstrap skipped.",
+        };
+      }
+    }
+
     await auth.api.signUpEmail({
       body: {
         email: BOOTSTRAP_ADMIN_EMAIL,

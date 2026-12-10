@@ -55,7 +55,7 @@ export function SplitHeroVariant({ config, className, children }: SplitHeroProps
                 <span className="font-mono text-[11px] uppercase tracking-wider text-foreground-muted">
                   OPERATIONAL EVIDENCE
                 </span>
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-4 divide-y sm:divide-y-0 lg:divide-y divide-border/60">

@@ -2,14 +2,14 @@ import type { TechnicalTaxonomyConfig } from "@/types/models";
 
 export const DEFAULT_TECHNICAL_TAXONOMY: TechnicalTaxonomyConfig = {
   enabled: true,
-  eyebrow: "TECHNICAL TAXONOMY",
-  titlePrimary: "Technical",
-  titleAccent: "Taxonomy",
+  eyebrow: "SKILLS",
+  titlePrimary: "Technologies I",
+  titleAccent: "Work With",
   description:
-    "Categorized skills across React.js, Next.js, Node.js, Python, PostgreSQL, and REST/WebSocket architectures.",
+    "Tools and technologies I use to build websites, applications and AI-powered solutions.",
   sectionIcon: "code",
   decorativeVisual: {
-    enabled: true,
+    enabled: false,
     assetUrl: "/images/taxonomy-window-illustration.png",
     position: "top-right",
     mobileVisibility: "show",
@@ -18,7 +18,7 @@ export const DEFAULT_TECHNICAL_TAXONOMY: TechnicalTaxonomyConfig = {
   },
   cta: {
     enabled: true,
-    text: "Explore Full Skill Catalog",
+    text: "Explore All Skills",
     destination: "/skills",
   },
   skills: [

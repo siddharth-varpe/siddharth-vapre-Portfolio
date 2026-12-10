@@ -55,7 +55,7 @@ export function ExperienceManager({ initialExperience }: ExperienceManagerProps)
     role: "",
     company: "",
     employmentType: "Full-time" as ExperienceDocument["employmentType"],
-    workMode: "Hybrid" as "On-site" | "Hybrid" | "Remote",
+    workMode: "On-site" as "On-site" | "Hybrid" | "Remote",
     location: "Pune, Maharashtra, India",
     companyWebsite: "",
     // B. Company Branding
@@ -88,7 +88,7 @@ export function ExperienceManager({ initialExperience }: ExperienceManagerProps)
       role: "",
       company: "",
       employmentType: "Full-time",
-      workMode: "Hybrid",
+      workMode: "On-site",
       location: "Pune, Maharashtra, India",
       companyWebsite: "",
       companyLogoUrl: "",
@@ -143,7 +143,7 @@ export function ExperienceManager({ initialExperience }: ExperienceManagerProps)
       role: item.role,
       company: item.company,
       employmentType: item.employmentType || "Full-time",
-      workMode: item.workMode || "Hybrid",
+      workMode: item.workMode || "On-site",
       location: item.location || "",
       companyWebsite: item.companyWebsite || "",
       companyLogoUrl: item.companyLogoUrl || "",
@@ -163,7 +163,7 @@ export function ExperienceManager({ initialExperience }: ExperienceManagerProps)
     setModalOpen(true);
   };
 
-  // Logo upload handler using Supabase Storage media API
+  // Logo upload handler using media upload API
   const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -498,7 +498,7 @@ export function ExperienceManager({ initialExperience }: ExperienceManagerProps)
 
                       {/* Type Badge */}
                       {item.type && (
-                        <span className="text-[10px] uppercase font-mono font-bold px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/20">
+                        <span className="text-[10px] uppercase font-mono font-bold px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/20">
                           {item.type}
                         </span>
                       )}
@@ -507,7 +507,7 @@ export function ExperienceManager({ initialExperience }: ExperienceManagerProps)
                       <span
                         className={`text-[10px] uppercase font-mono font-bold px-2 py-0.5 rounded-full ${
                           item.status === "published"
-                            ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                            ? "bg-blue-500/10 text-blue-400 border border-blue-500/20"
                             : item.status === "draft"
                             ? "bg-amber-500/10 text-amber-400 border border-amber-500/20"
                             : "bg-zinc-700/30 text-zinc-400 border border-zinc-700"
@@ -541,7 +541,7 @@ export function ExperienceManager({ initialExperience }: ExperienceManagerProps)
                   {item.status !== "published" && (
                     <button
                       onClick={() => handleStatusChange(item, "published")}
-                      className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/20 transition-colors cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/20 transition-colors cursor-pointer"
                       title="Publish to public Home & Experience"
                     >
                       Publish
@@ -759,7 +759,7 @@ export function ExperienceManager({ initialExperience }: ExperienceManagerProps)
                           className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
                         >
                           <option value="Hybrid">Hybrid</option>
-                          <option value="On-site">On-site</option>
+                          <option value="On-site">On-Site</option>
                           <option value="Remote">Remote</option>
                         </select>
                       </div>
@@ -854,7 +854,7 @@ export function ExperienceManager({ initialExperience }: ExperienceManagerProps)
                         </div>
 
                         <p className="text-xs text-zinc-400">
-                          Recommended: Clean transparent PNG, WebP or SVG format under 5MB. Persisted directly into Supabase Storage.
+                          Recommended: Clean transparent PNG, WebP or SVG format under 5MB. Persisted directly into media storage.
                         </p>
                       </div>
                     </div>
@@ -869,7 +869,7 @@ export function ExperienceManager({ initialExperience }: ExperienceManagerProps)
                         C. Dates & Chronology
                       </h4>
                       {durationText && (
-                        <span className="text-xs font-mono font-semibold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
+                        <span className="text-xs font-mono font-semibold text-blue-400 bg-blue-500/10 px-2.5 py-0.5 rounded-full border border-blue-500/20">
                           Derived Duration: {durationText}
                         </span>
                       )}
@@ -1174,7 +1174,7 @@ export function ExperienceManager({ initialExperience }: ExperienceManagerProps)
                           onChange={() => setForm({ ...form, status: "published" })}
                           className="text-blue-600 focus:ring-blue-500 h-4 w-4 bg-zinc-800 border-zinc-700"
                         />
-                        <span className="text-sm font-semibold text-emerald-400">Published (Public)</span>
+                        <span className="text-sm font-semibold text-blue-400">Published (Public)</span>
                       </label>
 
                       <label className="flex items-center gap-2 cursor-pointer">

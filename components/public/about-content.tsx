@@ -4,24 +4,20 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  MapPin,
-  GraduationCap,
-  Briefcase,
-  ArrowRight,
-  FileDown,
-  ChevronRight,
-  Code2,
-  Trophy,
-  BookOpen,
-  Zap,
-  Box,
   Brain,
   Layers,
+  GraduationCap,
+  BookOpen,
+  Code2,
+  Briefcase,
+  Target,
+  ShieldCheck,
+  Terminal,
+  Network,
   ArrowUpRight,
-  Quote as QuoteIcon,
-  Server,
-  Shield,
+  Download,
 } from "lucide-react";
+import { Reveal, ScrollFloat, StaggerGroup, StaggerItem } from "@/components/motion";
 import type {
   AboutSectionConfig,
   ResolvedAboutMetric,
@@ -30,586 +26,990 @@ import type {
 
 interface AboutContentProps {
   config: AboutSectionConfig;
-  metrics: ResolvedAboutMetric[];
+  metrics?: ResolvedAboutMetric[];
   profile: ProfileDocument | null;
 }
 
-export function AboutContent({ config, metrics, profile }: AboutContentProps) {
+/**
+ * Architectural concentric ring frame with two hollow orbital nodes behind the About portrait.
+ */
+function AboutPortraitBackdrop() {
+  return (
+    <svg
+      viewBox="0 0 440 440"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="h-full w-full pointer-events-none select-none"
+      aria-hidden="true"
+    >
+      {/* Subtle circular tinted plate */}
+      <circle
+        cx="220"
+        cy="220"
+        r="192"
+        className="fill-zinc-100/80 dark:fill-zinc-900/55"
+      />
+      {/* Outer & inner concentric orbital rings */}
+      <circle
+        cx="220"
+        cy="220"
+        r="192"
+        strokeWidth="1"
+        className="stroke-zinc-300/80 dark:stroke-zinc-700/70"
+      />
+      <circle
+        cx="216"
+        cy="224"
+        r="204"
+        strokeWidth="1.2"
+        className="stroke-zinc-900/75 dark:stroke-zinc-400/70"
+      />
+      <circle
+        cx="225"
+        cy="215"
+        r="202"
+        strokeWidth="0.9"
+        className="stroke-zinc-400/60 dark:stroke-zinc-700/60"
+      />
+
+      {/* Two subtle hollow circular orbit nodes (top & right rim) */}
+      <circle
+        cx="226"
+        cy="21"
+        r="4"
+        strokeWidth="1.75"
+        className="fill-white dark:fill-[#091019] stroke-zinc-900 dark:stroke-zinc-200"
+      />
+      <circle
+        cx="420"
+        cy="224"
+        r="4"
+        strokeWidth="1.75"
+        className="fill-white dark:fill-[#091019] stroke-zinc-900 dark:stroke-zinc-200"
+      />
+    </svg>
+  );
+}
+
+/**
+ * Vector illustration of a developer/explorer looking toward a summit trail,
+ * styled to adapt cleanly across light and dark themes above the footer.
+ */
+function WhatsNextIllustration() {
+  return (
+    <svg
+      viewBox="0 0 600 470"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="w-full h-auto block pointer-events-none select-none"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="whatsNextSun" x1="435" y1="30" x2="435" y2="230" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#94a3b8" stopOpacity="0.30" />
+          <stop offset="100%" stopColor="#94a3b8" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="whatsNextMtnRight" x1="435" y1="115" x2="540" y2="430" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#1e3a5f" stopOpacity="0.90" />
+          <stop offset="100%" stopColor="#475569" stopOpacity="0.24" />
+        </linearGradient>
+        <linearGradient id="whatsNextMtnLeft" x1="340" y1="140" x2="290" y2="415" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#cbd5e1" stopOpacity="0.72" />
+          <stop offset="100%" stopColor="#94a3b8" stopOpacity="0.16" />
+        </linearGradient>
+      </defs>
+
+      {/* Soft sky sun halo behind peak */}
+      <circle cx="435" cy="126" r="94" fill="url(#whatsNextSun)" />
+
+      {/* Minimalist sky clouds */}
+      <path
+        d="M 52 94 C 60 82, 76 80, 90 86 C 100 68, 126 65, 140 79 C 154 73, 170 81, 174 96 Z"
+        className="fill-zinc-100/75 dark:fill-slate-800/45 stroke-zinc-400/80 dark:stroke-slate-500/65"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 516 174 C 522 167, 533 166, 541 170 C 549 160, 565 161, 573 171 C 581 169, 590 173, 594 180"
+        className="stroke-zinc-400/75 dark:stroke-slate-500/65"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 192 224 C 201 215, 216 214, 226 220 C 235 211, 250 212, 258 222"
+        className="stroke-zinc-400/65 dark:stroke-slate-600/65"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+
+      {/* Far background mountain range (anchored cleanly to bottom y=470) */}
+      <path
+        d="M 120 420 L 258 282 L 336 330 L 422 214 L 516 292 L 600 248 L 600 470 L 120 470 Z"
+        className="fill-zinc-200/65 dark:fill-slate-800/65"
+      />
+
+      {/* Main mountain peak: sunlit left slope + shaded right slope */}
+      <path
+        d="M 218 440 L 326 286 L 372 246 L 435 124 L 422 260 L 390 440 Z"
+        fill="url(#whatsNextMtnLeft)"
+        className="stroke-zinc-600/70 dark:stroke-slate-400/65"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 435 124 L 502 226 L 552 272 L 600 326 L 600 470 L 380 470 L 422 260 Z"
+        fill="url(#whatsNextMtnRight)"
+        className="stroke-zinc-600/70 dark:stroke-slate-400/65"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+
+      {/* Secondary foreground-right ridge grounded to bottom */}
+      <path
+        d="M 235 450 L 322 332 L 372 362 L 420 470 L 235 470 Z"
+        className="fill-zinc-300/70 dark:fill-slate-800/80 stroke-zinc-500/60 dark:stroke-slate-500/55"
+        strokeWidth="1.3"
+        strokeLinejoin="round"
+      />
+
+      {/* Summit flagpole & waving flag */}
+      <line
+        x1="435"
+        y1="124"
+        x2="435"
+        y2="68"
+        className="stroke-zinc-900 dark:stroke-white"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 435 70 C 448 65, 460 74, 474 70 C 468 77, 468 84, 474 89 C 460 85, 448 91, 435 87 Z"
+        className="fill-zinc-900 dark:fill-white"
+      />
+
+      {/* Winding summit trail (tapered ribbon silhouette for 3D depth) */}
+      <path
+        d="M 244 432 C 296 410, 386 402, 404 378 C 420 356, 360 334, 382 308 C 402 284, 488 272, 492 244 C 496 220, 424 206, 422 180 C 420 158, 429 140, 435 126"
+        className="stroke-white dark:stroke-[#091019]"
+        strokeWidth="11"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <path
+        d="M 244 432 C 296 410, 386 402, 404 378 C 420 356, 360 334, 382 308 C 402 284, 488 272, 492 244 C 496 220, 424 206, 422 180 C 420 158, 429 140, 435 126"
+        className="stroke-zinc-500/75 dark:stroke-slate-400/75"
+        strokeWidth="1.6"
+        strokeDasharray="4 4"
+        strokeLinecap="round"
+        fill="none"
+      />
+
+      {/* Milestone markers along the ascent path */}
+      {[
+        { cx: 332, cy: 404, r: 7 },
+        { cx: 386, cy: 304, r: 6 },
+        { cx: 490, cy: 242, r: 5.5 },
+        { cx: 423, cy: 178, r: 4.5 },
+      ].map((m) => (
+        <g key={`${m.cx}-${m.cy}`}>
+          <circle
+            cx={m.cx}
+            cy={m.cy}
+            r={m.r}
+            className="fill-zinc-900 dark:fill-white stroke-white dark:stroke-[#091019]"
+            strokeWidth="2"
+          />
+          <circle cx={m.cx} cy={m.cy} r={m.r * 0.34} className="fill-white dark:fill-zinc-900" />
+        </g>
+      ))}
+
+      {/* Developer / Explorer Figure in Hoodie & Backpack standing behind foreground ridge */}
+      <g transform="translate(132, 136)">
+        {/* Hair & profile silhouette (always dark hair with crisp contrast rim) */}
+        <path
+          d="M 56 26 C 50 15, 60 5, 75 5 C 88 5, 97 11, 99 19 C 103 17, 107 21, 103 26 C 105 33, 101 39, 96 41 L 94 50 L 72 50 L 68 38 C 61 38, 54 33, 56 26 Z"
+          className="fill-zinc-900 dark:fill-slate-950 stroke-zinc-900 dark:stroke-slate-200"
+          strokeWidth="1.8"
+        />
+        {/* Profile cheek/neck */}
+        <path
+          d="M 92 24 C 98 25, 101 30, 100 35 C 99 39, 95 42, 91 42 L 89 51 L 80 51 L 82 38 C 87 36, 90 30, 92 24 Z"
+          className="fill-white dark:fill-slate-200 stroke-zinc-900 dark:stroke-slate-200"
+          strokeWidth="1.8"
+          strokeLinejoin="round"
+        />
+
+        {/* Hoodie & upper jacket */}
+        <path
+          d="M 52 54 C 62 46, 92 48, 106 60 L 122 94 L 112 154 L 46 154 L 38 90 Z"
+          className="fill-white dark:fill-slate-200 stroke-zinc-900 dark:stroke-slate-300"
+          strokeWidth="2.4"
+          strokeLinejoin="round"
+        />
+        {/* Hood fold */}
+        <path
+          d="M 58 54 C 66 64, 84 64, 92 54"
+          className="stroke-zinc-900 dark:stroke-slate-800"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+
+        {/* Right arm resting casually in pocket */}
+        <path
+          d="M 92 68 C 108 80, 118 98, 114 124 C 110 138, 98 148, 88 156"
+          className="stroke-zinc-900 dark:stroke-slate-800"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          fill="none"
+        />
+
+        {/* Structured dark backpack */}
+        <path
+          d="M 16 74 C 14 60, 26 52, 42 52 L 68 52 C 80 52, 86 62, 84 78 L 80 148 C 79 156, 72 162, 62 162 L 24 162 C 14 162, 9 154, 10 144 Z"
+          className="fill-zinc-900 dark:fill-slate-800 stroke-zinc-900 dark:stroke-slate-200"
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M 14 90 C 34 100, 60 100, 82 90"
+          className="stroke-white dark:stroke-slate-300"
+          strokeWidth="2.2"
+          fill="none"
+        />
+        <rect x="24" y="82" width="8" height="48" rx="2" className="fill-white dark:fill-slate-200" />
+        <rect x="54" y="82" width="8" height="48" rx="2" className="fill-white dark:fill-slate-200" />
+        <rect
+          x="22"
+          y="108"
+          width="12"
+          height="8"
+          rx="1.5"
+          className="fill-zinc-300 dark:fill-slate-600 stroke-zinc-900 dark:stroke-slate-200"
+          strokeWidth="1.4"
+        />
+        <rect
+          x="52"
+          y="108"
+          width="12"
+          height="8"
+          rx="1.5"
+          className="fill-zinc-300 dark:fill-slate-600 stroke-zinc-900 dark:stroke-slate-200"
+          strokeWidth="1.4"
+        />
+
+        {/* Tapered trousers tucked behind rocky ridge crest */}
+        <path
+          d="M 38 158 L 110 152 L 106 286 L 78 286 L 70 206 L 56 292 L 28 292 Z"
+          className="fill-zinc-900 dark:fill-slate-800 stroke-zinc-900 dark:stroke-slate-200"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+      </g>
+
+      {/* Foreground rocky ridge silhouette along bottom edge */}
+      <path
+        d="M 0 470 L 38 442 L 88 446 L 146 400 L 238 410 L 320 400 L 412 426 L 506 406 L 600 434 L 600 470 Z"
+        className="fill-white dark:fill-[#091019] stroke-zinc-900 dark:stroke-slate-300"
+        strokeWidth="2.2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 38 442 L 106 470 L 0 470 Z M 224 410 L 320 400 L 376 470 L 242 470 Z M 428 422 L 506 406 L 560 470 L 444 470 Z"
+        className="fill-zinc-900 dark:fill-slate-800"
+      />
+
+      {/* Foreground botanical grass & leaves */}
+      <g className="fill-zinc-900 dark:fill-slate-300">
+        <path d="M 48 442 C 44 426, 36 416, 26 412 C 38 416, 46 428, 50 442 Z" />
+        <path d="M 50 442 C 54 424, 64 414, 74 411 C 62 416, 54 426, 52 442 Z" />
+        <path d="M 332 444 C 326 424, 316 410, 304 404 C 318 410, 328 426, 334 444 Z" />
+        <path d="M 334 444 C 339 420, 350 406, 364 400 C 350 408, 340 424, 336 444 Z" />
+        <path d="M 534 432 C 532 404, 540 378, 558 356 C 542 380, 536 406, 536 432 Z" />
+        <path d="M 536 428 C 524 408, 510 398, 494 394 C 510 400, 524 412, 534 430 Z" />
+        <path d="M 538 422 C 552 402, 568 390, 586 386 C 568 392, 552 406, 540 424 Z" />
+      </g>
+    </svg>
+  );
+}
+
+export function AboutContent({ config, profile }: AboutContentProps) {
   if (!config.enabled) return null;
 
-  // Icon mapping helper for metrics
-  const renderMetricIcon = (iconName: string, className = "w-4 h-4") => {
-    switch (iconName) {
-      case "trophy":
-      case "award":
-        return <Trophy className={`${className} text-amber-500`} />;
-      case "book":
-        return <BookOpen className={`${className} text-purple-500`} />;
-      case "lightning":
-      case "zap":
-        return <Zap className={`${className} text-emerald-500`} />;
-      case "code":
-      default:
-        return <Code2 className={`${className} text-blue-500`} />;
-    }
-  };
+  const fullName = profile?.name || "Siddharth Varpe";
+  const nameParts = fullName.trim().split(/\s+/);
+  const firstName = nameParts.slice(0, -1).join(" ") || fullName;
+  const lastName = nameParts.length > 1 ? `${nameParts[nameParts.length - 1]}.` : "";
 
-  // Icon mapping helper for pillars
-  const renderPillarIcon = (iconName: string, className = "w-5 h-5") => {
-    switch (iconName) {
-      case "brain":
-        return <Brain className={`${className} text-purple-600 dark:text-purple-400`} />;
-      case "layers":
-        return <Layers className={`${className} text-emerald-600 dark:text-emerald-400`} />;
-      case "server":
-        return <Server className={`${className} text-blue-600 dark:text-blue-400`} />;
-      case "shield":
-        return <Shield className={`${className} text-indigo-600 dark:text-indigo-400`} />;
-      case "cube":
-      default:
-        return <Box className={`${className} text-blue-600 dark:text-blue-400`} />;
-    }
-  };
+  const interestAreas = [
+    "Full-Stack Development",
+    "Python",
+    "AI / GenAI",
+    "Cybersecurity",
+  ];
 
-  // Helper for pillar icon background tint
-  const getPillarIconBg = (iconName: string) => {
-    switch (iconName) {
-      case "brain":
-        return "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 border border-purple-200/60 dark:border-purple-800/40";
-      case "layers":
-        return "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40";
-      default:
-        return "bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/40";
-    }
-  };
+  const journeyMilestones = [
+    {
+      id: "school",
+      period: "2021 – 2022",
+      title: "School",
+      institution: "Devgad Vidyalay Hiwargaon Pawasa",
+      details: "SSC, Science.",
+      icon: GraduationCap,
+    },
+    {
+      id: "jr-college",
+      period: "2022 – 2024",
+      title: "Junior College",
+      institution: "Shramik Junior College",
+      details: "HSC, Science.",
+      icon: BookOpen,
+    },
+    {
+      id: "engineering",
+      period: "2024 – 2028",
+      title: "Engineering",
+      institution: "Ajeenkya DY Patil School of Engineering",
+      details: "B.E. in Electronics & Telecommunication Engineering.",
+      icon: Code2,
+    },
+    {
+      id: "technical-learning",
+      period: "Nov 2024 – Nov 2029",
+      title: "Technical Learning",
+      institution: "NxtWave – CCBP 4.0 Academy",
+      details: "Programming, Full-Stack Development, and 4.0 Technologies.",
+      icon: Layers,
+    },
+    {
+      id: "internship",
+      period: "15 Jul 2026 – 15 Oct 2026",
+      title: "Internship",
+      institution: "Opstech Solution Pvt. Ltd.",
+      details:
+        "Software Developer Intern (3 months) – Worked on CRM and inventory systems, APIs and workflow automation.",
+      icon: Briefcase,
+    },
+  ];
 
-  // Category badge styling helper for timeline
-  const getCategoryBadgeClass = (category: string) => {
-    const cat = category.toLowerCase();
-    if (cat === "work") {
-      return "bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/40";
-    }
-    if (cat === "education") {
-      return "bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 border border-purple-200/60 dark:border-purple-800/40";
-    }
-    if (cat === "growth") {
-      return "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40";
-    }
-    return "bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 border border-amber-200/60 dark:border-amber-800/40";
-  };
+  const approachPrinciples = [
+    {
+      id: "solve-problems",
+      number: "01.",
+      title: "Solve Real Problems",
+      description:
+        "Build software that makes everyday business operations easier and more efficient.",
+      icon: Target,
+    },
+    {
+      id: "beyond-interface",
+      number: "02.",
+      title: "Think Beyond the Interface",
+      description:
+        "Understand frontend, backend, APIs, databases and how the pieces work together.",
+      icon: Layers,
+    },
+    {
+      id: "keep-learning",
+      number: "03.",
+      title: "Keep Learning",
+      description:
+        "Develop engineering fundamentals, explore new technologies and improve through practical work.",
+      icon: BookOpen,
+    },
+  ];
 
-  // Desktop first 3 metrics for overlapping card
-  const desktopFloatingMetrics = metrics.slice(0, 3);
-  // Mobile 4 metrics
-  const mobileMetrics = metrics.slice(0, 4);
+  const areasOfInterest = [
+    {
+      id: "software-engineering",
+      title: "Software Engineering",
+      description: "Building practical applications and solving real-world problems.",
+      icon: Code2,
+    },
+    {
+      id: "full-stack",
+      title: "Full-Stack Development",
+      description: "Understanding and building end-to-end web applications.",
+      icon: Layers,
+    },
+    {
+      id: "ai-genai",
+      title: "AI & Generative AI",
+      description: "Exploring AI-powered applications and intelligent solutions.",
+      icon: Brain,
+    },
+    {
+      id: "cybersecurity",
+      title: "Cybersecurity",
+      description: "Learning about security, secure engineering and protecting systems.",
+      icon: ShieldCheck,
+    },
+    {
+      id: "python",
+      title: "Python Development",
+      description: "Exploring Python for software development and practical applications.",
+      icon: Terminal,
+    },
+    {
+      id: "systems-networking",
+      title: "Systems & Networking",
+      description: "Developing foundations in operating systems, networking and system design.",
+      icon: Network,
+    },
+  ];
+
+  const whatsNextInterests = [
+    { label: "Software Engineering", icon: Code2 },
+    { label: "Full-Stack Development", icon: Layers },
+    { label: "Python", icon: Terminal },
+    { label: "Applied AI", icon: Brain },
+    { label: "Cybersecurity", icon: ShieldCheck },
+  ];
 
   return (
-    <div className="relative w-full overflow-hidden bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 transition-colors duration-200">
+    <div className="relative w-full overflow-clip bg-white dark:bg-[#091019] text-zinc-900 dark:text-zinc-100 transition-colors duration-200">
       {/* ========================================================================= */}
-      {/* 1. HERO SECTION (REFERENCE RECONSTRUCTION)                                */}
+      {/* 1. ABOUT HERO SECTION (3-COLUMN MONOCHROME ARCHITECTURAL LAYOUT)          */}
       {/* ========================================================================= */}
       <section
         aria-label="About Hero"
-        className="relative pt-6 pb-14 sm:pt-10 sm:pb-18 lg:pt-14 lg:pb-22 w-full px-4 sm:px-6 lg:px-8 xl:px-12 border-b border-zinc-200/80 dark:border-zinc-800/80"
+        className="relative w-full overflow-clip border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white dark:bg-[#091019] text-zinc-900 dark:text-white transition-colors duration-200 lg:min-h-[calc(100svh-4rem)] lg:flex lg:flex-col"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          {/* Left Column: Eyebrow, Editorial Title, Bio, Personal Info, CTAs */}
-          <div className="lg:col-span-6 space-y-5 sm:space-y-7 z-10">
-            {/* Eyebrow with Education Status Badge */}
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-zinc-800 dark:text-zinc-200">
-                <span className="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-500 animate-pulse" />
-                <span>{config.eyebrow}</span>
-                <span className="text-zinc-300 dark:text-zinc-700 select-none">———</span>
-              </div>
-              {config.educationBadge && (
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-zinc-100 dark:bg-zinc-800/80 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700">
-                  <GraduationCap className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                  <span>{config.educationBadge}</span>
-                </div>
-              )}
+        <div className="relative z-10 mx-auto w-full max-w-screen-2xl px-4 sm:px-6 lg:px-8 xl:px-12 py-8 sm:py-10 lg:py-8 xl:py-10 lg:flex-1 lg:flex lg:flex-col">
+          {/* Top Header Meta Row: ABOUT ME (Left) & PROFILE / 01 (Right) */}
+          <div className="flex items-center justify-between gap-4 mb-8 sm:mb-10 lg:mb-6">
+            <div className="flex items-center gap-3">
+              <span
+                className="w-7 h-[2px] bg-zinc-900 dark:bg-white inline-block shrink-0"
+                aria-hidden="true"
+              />
+              <span className="font-sans text-xs font-bold uppercase tracking-[0.2em] text-zinc-600 dark:text-zinc-300">
+                {config.eyebrow || "ABOUT ME"}
+              </span>
             </div>
 
-            {/* Editorial Heading */}
-            <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] xl:text-6xl font-extrabold tracking-tight text-zinc-950 dark:text-white leading-[1.12]">
-              <span>{config.titlePrimary} </span>
-              <span className="text-blue-600 dark:text-blue-500">{config.titleAccent}</span>
-            </h1>
+            <span className="font-sans text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-400 dark:text-zinc-500">
+              PROFILE / 01
+            </span>
+          </div>
 
-            {/* Introductory Bio Paragraph */}
-            {config.description && (
-              <p className="text-base sm:text-[1.05rem] text-zinc-600 dark:text-zinc-300 leading-relaxed max-w-xl font-normal">
-                {config.description}
-              </p>
-            )}
+          <div className="lg:my-auto grid grid-cols-1 lg:grid-cols-[1.06fr_auto_1fr] items-center gap-10 lg:gap-4 xl:gap-6 2xl:gap-10">
+            {/* =============================================================== */}
+            {/* LEFT COLUMN: Name, Track Subtitle, Bio, Internship Snapshot      */}
+            {/* =============================================================== */}
+            <div className="min-w-0 lg:self-stretch lg:flex lg:flex-col lg:justify-between lg:py-6 xl:py-8">
+              <div>
+                <h1 className="font-sans text-[38px] sm:text-[46px] lg:text-[44px] xl:text-[56px] 2xl:text-[62px] font-bold tracking-tight text-zinc-900 dark:text-white leading-[1.04]">
+                  <span className="block">{firstName}</span>
+                  {lastName && <span className="block">{lastName}</span>}
+                </h1>
 
-            {/* Mobile-Only Portrait Placement (Rendered cleanly after description on smaller viewports) */}
-            <div className="block lg:hidden my-6">
-              <div className="relative mx-auto max-w-sm">
-                {/* Atmospheric Soft Gradient Blob */}
-                <div className="absolute -inset-4 bg-gradient-to-tr from-blue-100/70 to-indigo-100/40 dark:from-blue-950/40 dark:to-indigo-950/20 rounded-[36px] blur-xl pointer-events-none" />
-
-                {/* Portrait Card Container */}
-                <div className="relative rounded-[28px] overflow-hidden border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xl aspect-[4/5]">
-                  <Image
-                    src={config.portraitAsset || "/images/about/siddharth-about-hero.jpg"}
-                    alt="Siddharth Varpe portrait"
-                    fill
-                    sizes="(max-width: 640px) 100vw, 400px"
-                    priority
-                    className="object-cover object-top"
-                  />
-
-                  {/* Handwritten Signature Overlay */}
-                  <div className="absolute top-4 right-4 w-32 h-14 pointer-events-none select-none drop-shadow-sm opacity-90 dark:brightness-150">
-                    <Image
-                      src="/images/about/siddharth-signature.svg"
-                      alt="Siddharth Varpe signature"
-                      width={130}
-                      height={60}
-                      className="w-full h-auto"
-                    />
-                  </div>
-
-                  {/* Blue Brush Accent at bottom-right */}
-                  <div className="absolute bottom-2 -right-2 w-28 h-20 pointer-events-none select-none opacity-85">
-                    <Image
-                      src="/images/about/blue-brush-accent.svg"
-                      alt=""
-                      aria-hidden="true"
-                      width={120}
-                      height={90}
-                      className="w-full h-auto"
-                    />
-                  </div>
-
-                  {/* Bottom Context Badge */}
-                  {config.contextBadge?.enabled && (
-                    <div className="absolute bottom-3 left-3 right-3 p-2.5 px-3 rounded-xl bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border border-zinc-200/80 dark:border-zinc-800 shadow-md flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 flex-shrink-0 animate-pulse" />
-                        <div className="truncate text-xs">
-                          <p className="font-semibold text-zinc-900 dark:text-white truncate">
-                            {config.contextBadge.label}
-                          </p>
-                          <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                            {config.contextBadge.subtext}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="w-6 h-6 rounded-full bg-blue-50 dark:bg-blue-950 flex items-center justify-center text-blue-600 dark:text-blue-400 flex-shrink-0">
-                        <ChevronRight className="w-3.5 h-3.5" />
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Mobile-Only 4-Metric Grid (2x2) */}
-            <div className="grid grid-cols-2 gap-3 lg:hidden pt-1">
-              {mobileMetrics.map((m) => (
                 <div
-                  key={m.id}
-                  className="p-3 rounded-2xl bg-zinc-50/90 dark:bg-zinc-900/60 border border-zinc-200/80 dark:border-zinc-800/80 flex items-center gap-3 shadow-xs"
-                >
-                  <div className="w-9 h-9 rounded-xl bg-white dark:bg-zinc-800 shadow-xs flex items-center justify-center flex-shrink-0 border border-zinc-100 dark:border-zinc-700/60">
-                    {renderMetricIcon(m.icon, "w-4 h-4")}
+                  className="mt-3.5 h-[4px] w-16 rounded-full bg-zinc-900 dark:bg-white"
+                  aria-hidden="true"
+                />
+
+                <div className="mt-5 space-y-1.5">
+                  <div className="font-sans text-xs xl:text-[13px] font-bold uppercase tracking-[0.16em] text-zinc-900 dark:text-zinc-100">
+                    SOFTWARE ENGINEER
                   </div>
-                  <div className="min-w-0">
-                    <div className="text-base font-bold text-zinc-900 dark:text-white tracking-tight leading-none">
-                      {m.value}
-                    </div>
-                    <div className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate mt-0.5 font-medium">
-                      {m.label}
-                    </div>
+                  <div className="font-sans text-[11px] xl:text-xs font-bold uppercase tracking-[0.15em] text-zinc-500 dark:text-zinc-400">
+                    PYTHON • FULL-STACK • AI / GENAI
                   </div>
                 </div>
-              ))}
-            </div>
 
-            {/* Personal Details Row (Flexible layout with safe spacing) */}
-            <div className="py-3 border-y border-zinc-200/80 dark:border-zinc-800/80">
-              <div className="flex flex-wrap items-center gap-y-2.5 gap-x-5 text-xs">
-                {/* Location */}
-                <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-lg bg-blue-50 dark:bg-blue-950/60 flex items-center justify-center flex-shrink-0 text-blue-600 dark:text-blue-400">
-                    <MapPin className="w-3.5 h-3.5" />
-                  </div>
-                  <span className="font-medium text-zinc-800 dark:text-zinc-200">
-                    {config.personalDetails.location || profile?.location || "Pune, Maharashtra, India"}
-                  </span>
+                <p className="mt-5 font-sans text-sm sm:text-[15px] xl:text-base font-normal text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-md">
+                  I build software that makes business operations faster and easier, from full-stack
+                  CRM and inventory platforms to AI-powered applications. I enjoy turning practical
+                  problems into useful, well-built products.
+                </p>
+              </div>
+
+              {/* Hairline Divider + Internship Experience Callout */}
+              <div className="mt-7 lg:mt-6 pt-5 border-t border-zinc-200/80 dark:border-zinc-800/80 max-w-md">
+                <div className="font-sans text-[11px] xl:text-xs font-bold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400">
+                  EX-SDE INTERN
                 </div>
-
-                {/* Education */}
-                <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-lg bg-blue-50 dark:bg-blue-950/60 flex items-center justify-center flex-shrink-0 text-blue-600 dark:text-blue-400">
-                    <GraduationCap className="w-3.5 h-3.5" />
-                  </div>
-                  <span className="font-medium text-zinc-800 dark:text-zinc-200">
-                    {config.personalDetails.education || "Undergraduate Engineer (2024 – 2028)"}
-                  </span>
+                <div className="mt-1.5 font-sans text-[15px] xl:text-[17px] font-bold text-zinc-900 dark:text-white">
+                  Opstech Solution Pvt. Ltd.
                 </div>
-
-                {/* Availability */}
-                <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-lg bg-blue-50 dark:bg-blue-950/60 flex items-center justify-center flex-shrink-0 text-blue-600 dark:text-blue-400">
-                    <Briefcase className="w-3.5 h-3.5" />
-                  </div>
-                  <span className="font-medium text-zinc-800 dark:text-zinc-200">
-                    {config.personalDetails.availability || profile?.availability || "Open to Opportunities"}
-                  </span>
+                <div className="mt-1 font-sans text-xs xl:text-[13px] font-normal text-zinc-500 dark:text-zinc-400">
+                  15 July – 15 October 2026 · 3 months
                 </div>
               </div>
             </div>
 
-            {/* Action Buttons */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
-              <Link
-                href={config.actions.primaryUrl || "#experience"}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-950 font-medium text-sm transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            {/* =============================================================== */}
+            {/* CENTER COLUMN: Concentric Rings with Orbit Nodes & Portrait     */}
+            {/* =============================================================== */}
+            <div className="relative mx-auto flex items-center justify-center w-[320px] h-[320px] sm:w-[410px] sm:h-[410px] lg:w-[448px] lg:h-[448px] xl:w-[556px] xl:h-[556px] 2xl:w-[616px] 2xl:h-[616px] shrink-0">
+              <ScrollFloat
+                yRange={[8, -8]}
+                className="absolute inset-0 w-full h-full pointer-events-none select-none"
               >
-                <span>{config.actions.primaryLabel || "View My Journey"}</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+                <AboutPortraitBackdrop />
+              </ScrollFloat>
 
-              <Link
-                href={config.actions.secondaryUrl || "/api/resume/download"}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-zinc-50 dark:bg-zinc-900 dark:hover:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 font-medium text-sm transition-all shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-              >
-                <FileDown className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                <span>{config.actions.secondaryLabel || "Resume PDF"}</span>
-              </Link>
-            </div>
-          </div>
-
-          {/* Right Column (Desktop Hero Composition: Portrait + Overlay Signature + Floating Metrics + Context Badge) */}
-          <div className="hidden lg:block lg:col-span-6 relative">
-            <div className="relative mx-auto max-w-lg">
-              {/* Soft Atmospheric Background Shape */}
-              <div className="absolute -inset-6 bg-gradient-to-tr from-blue-100/70 via-indigo-50/50 to-blue-50/20 dark:from-blue-950/40 dark:via-indigo-950/20 dark:to-transparent rounded-[44px] blur-2xl pointer-events-none" />
-
-              {/* Main Portrait Card */}
-              <div className="relative rounded-[32px] overflow-hidden border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xl aspect-[4/5] z-10">
+              {/* Framed Portrait Container */}
+              <div className="relative z-10 w-[224px] sm:w-[288px] lg:w-[314px] xl:w-[390px] 2xl:w-[432px] aspect-square rounded-2xl overflow-hidden border-2 border-white dark:border-zinc-800 bg-zinc-200 dark:bg-zinc-800/90">
                 <Image
-                  src={config.portraitAsset || "/images/about/siddharth-about-hero.jpg"}
-                  alt="Siddharth Varpe portrait"
+                  src={
+                    !config.portraitAsset || config.portraitAsset === "/images/about/siddharth-about-hero.jpg"
+                      ? "/images/siddharth-portrait-hero-v2.png"
+                      : config.portraitAsset
+                  }
+                  alt="Siddharth Varpe — Software Engineer"
                   fill
-                  sizes="(min-width: 1024px) 500px, 100vw"
+                  quality={95}
+                  sizes="(min-width: 1536px) 432px, (min-width: 1280px) 390px, (min-width: 1024px) 314px, (min-width: 640px) 288px, 224px"
                   priority
-                  className="object-cover object-top"
-                />
-
-                {/* Vector Signature Overlay (Top-Left of Portrait) */}
-                <div className="absolute -top-3 left-4 w-44 h-24 pointer-events-none select-none drop-shadow-sm opacity-95 dark:brightness-150">
-                  <Image
-                    src="/images/about/siddharth-signature.svg"
-                    alt="Siddharth Varpe signature"
-                    width={180}
-                    height={95}
-                    className="w-full h-auto"
-                  />
-                </div>
-
-                {/* Blue Brush Stroke Accent (Bottom-Right) */}
-                <div className="absolute -bottom-2 -right-2 w-36 h-28 pointer-events-none select-none opacity-90">
-                  <Image
-                    src="/images/about/blue-brush-accent.svg"
-                    alt=""
-                    aria-hidden="true"
-                    width={150}
-                    height={110}
-                    className="w-full h-auto"
-                  />
-                </div>
-
-                {/* Floating Context Badge at Bottom */}
-                {config.contextBadge?.enabled && (
-                  <div className="absolute bottom-5 left-5 right-5 p-3.5 px-4 rounded-2xl bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border border-zinc-200/80 dark:border-zinc-800 shadow-xl flex items-center justify-between gap-3 z-30 transition-transform hover:scale-[1.01]">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 flex-shrink-0 animate-pulse" />
-                      <div className="truncate">
-                        <p className="text-xs font-semibold text-zinc-900 dark:text-white truncate">
-                          {config.contextBadge.label}
-                        </p>
-                        <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                          {config.contextBadge.subtext}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="w-7 h-7 rounded-full bg-blue-50 dark:bg-blue-950 flex items-center justify-center text-blue-600 dark:text-blue-400 flex-shrink-0">
-                      <ChevronRight className="w-4 h-4" />
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Overlapping Floating Metric Card (Left side of portrait) */}
-              <div className="absolute -left-14 top-32 z-20 w-44 rounded-2xl bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border border-zinc-200/90 dark:border-zinc-800 shadow-xl p-3.5 space-y-3">
-                {desktopFloatingMetrics.map((m) => (
-                  <div key={m.id} className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-zinc-50 dark:bg-zinc-800 flex items-center justify-center flex-shrink-0 border border-zinc-100 dark:border-zinc-700/60 shadow-xs">
-                      {renderMetricIcon(m.icon, "w-4 h-4")}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-sm font-bold text-zinc-950 dark:text-white tracking-tight leading-none">
-                        {m.value}
-                      </div>
-                      <div className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate mt-0.5 font-medium">
-                        {m.label}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Vertical Calligraphy Accent (Far Right) */}
-              <div className="absolute -right-14 top-16 hidden xl:block w-10 pointer-events-none select-none opacity-70 dark:brightness-150">
-                <Image
-                  src="/images/about/code-create-solve-grow.svg"
-                  alt="Code Create Solve Grow"
-                  width={38}
-                  height={220}
-                  className="w-full h-auto"
+                  className="object-contain object-bottom pt-3 select-none"
                 />
               </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      {/* ========================================================================= */}
-      {/* 2. EXPERIENCE & BACKGROUND SECTION                                        */}
-      {/* ========================================================================= */}
-      <section
-        id="experience"
-        aria-label="Experience & Background"
-        className="py-16 sm:py-20 lg:py-24 border-t border-zinc-200/80 dark:border-zinc-800/80 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
-      >
-        {/* Section Eyebrow */}
-        <div className="flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-zinc-800 dark:text-zinc-200 mb-6">
-          <span className="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-500" />
-          <span>{config.backgroundSection.eyebrow}</span>
-          <span className="text-zinc-300 dark:text-zinc-700 select-none">———</span>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          {/* Left Column: Heading, Narrative, Philosophy Quote Block */}
-          <div className="lg:col-span-6 space-y-6 sm:space-y-8">
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-zinc-950 dark:text-white leading-tight">
-              {config.backgroundSection.heading}
-            </h2>
-
-            <p className="text-base sm:text-lg text-zinc-600 dark:text-zinc-300 leading-relaxed font-normal">
-              {config.backgroundSection.description}
-            </p>
-
-            {/* Philosophy / Quote Callout */}
-            {config.backgroundSection.quote && (
-              <div className="relative rounded-2xl p-6 sm:p-7 bg-blue-50/60 dark:bg-blue-950/20 border-l-4 border-blue-600 dark:border-blue-500 shadow-xs">
-                <div className="flex items-start gap-4">
-                  <div className="text-blue-600 dark:text-blue-400 flex-shrink-0 mt-1">
-                    <QuoteIcon className="w-6 h-6 fill-current opacity-80" />
-                  </div>
-                  <blockquote className="text-base sm:text-lg font-medium text-zinc-800 dark:text-zinc-200 italic leading-relaxed">
-                    &ldquo;{config.backgroundSection.quote}&rdquo;
-                  </blockquote>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Right Column: Structured Vertical Timeline */}
-          <div className="lg:col-span-6 pt-2">
-            <div className="relative pl-6 space-y-10 before:absolute before:left-2 before:top-3 before:bottom-3 before:w-0.5 before:bg-zinc-200 dark:before:bg-zinc-800">
-              {config.timeline
-                .filter((item) => item.enabled)
-                .map((item, idx) => (
-                  <article key={item.id} className="relative group">
-                    {/* Node Dot on Timeline */}
-                    <div
-                      className={`absolute -left-[27px] top-1.5 w-3.5 h-3.5 rounded-full ring-4 ${
-                        idx === 0
-                          ? "bg-blue-600 ring-blue-100 dark:ring-blue-950"
-                          : "bg-zinc-400 dark:bg-zinc-600 ring-zinc-100 dark:ring-zinc-900"
-                      }`}
-                    />
-
-                    <div className="space-y-2">
-                      {/* Header Row: Date & Category Tag */}
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-blue-600 dark:text-blue-400 font-mono tracking-tight">
-                          {item.period}
-                        </span>
-                        {item.category && (
-                          <span
-                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium tracking-wide capitalize ${getCategoryBadgeClass(
-                              item.category
-                            )}`}
-                          >
-                            {item.category}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Title & Organization */}
-                      <div>
-                        <h3 className="text-lg font-bold text-zinc-950 dark:text-white tracking-tight">
-                          {item.title}
-                        </h3>
-                        {(() => {
-                          const affiliateMatch = item.organization.match(
-                            /^(.*?)\s+((?:[Aa]ffili?ated\s+to\s+.*))$/i
-                          );
-                          if (affiliateMatch) {
-                            const [, mainOrg, affiliatePart] = affiliateMatch;
-                            return (
-                              <div className="mt-0.5 space-y-0.5">
-                                <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                                  {mainOrg}
-                                </p>
-                                <p className="text-xs font-normal text-zinc-500 dark:text-zinc-400">
-                                  {affiliatePart}
-                                </p>
-                              </div>
-                            );
-                          }
-                          return (
-                            <p className="text-sm font-medium text-zinc-600 dark:text-zinc-400 mt-0.5">
-                              {item.organization}
-                            </p>
-                          );
-                        })()}
-                        {item.subtitle && (
-                          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                            {item.subtitle}
-                          </p>
-                        )}
-                      </div>
-
-                      {/* Bullet Points */}
-                      {item.bullets && item.bullets.length > 0 && (
-                        <ul className="space-y-1.5 pt-1 text-sm text-zinc-600 dark:text-zinc-300">
-                          {item.bullets.map((b, bIdx) => (
-                            <li key={bIdx} className="flex items-start gap-2">
-                              <span className="text-zinc-400 dark:text-zinc-600 select-none">•</span>
-                              <span>{b}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  </article>
-                ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================================= */}
-      {/* 3. ARCHITECTURAL PILLARS SECTION                                          */}
-      {/* ========================================================================= */}
-      <section
-        aria-label="Architectural Pillars"
-        className="py-16 sm:py-20 lg:py-24 border-t border-zinc-200/80 dark:border-zinc-800/80 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
-      >
-        {/* Section Eyebrow */}
-        <div className="flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-zinc-800 dark:text-zinc-200 mb-8">
-          <span className="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-500" />
-          <span>ARCHITECTURAL PILLARS</span>
-          <span className="text-zinc-300 dark:text-zinc-700 select-none">———</span>
-        </div>
-
-        {/* 3-Column Pillar Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {config.pillars
-            .filter((p) => p.enabled)
-            .map((pillar) => (
-              <div
-                key={pillar.id}
-                className="relative rounded-2xl p-6 sm:p-7 bg-white dark:bg-zinc-900/60 border border-zinc-200/90 dark:border-zinc-800/90 shadow-sm hover:shadow-md hover:border-blue-300 dark:hover:border-blue-900 transition-all duration-200 group flex flex-col justify-between"
+              {/* Bottom Ring Architectural Labels */}
+              <span
+                className="hidden sm:block pointer-events-none select-none absolute bottom-[2.2%] left-[11%] font-sans text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-600 dark:text-zinc-400 z-20"
+                aria-hidden="true"
               >
-                <div>
-                  {/* Top Bar: Icon + Number + Action Arrow */}
-                  <div className="flex items-center justify-between pb-4">
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`w-11 h-11 rounded-xl flex items-center justify-center ${getPillarIconBg(
-                          pillar.icon
-                        )}`}
+                SIDDHARTH VARPE
+              </span>
+              <span
+                className="hidden sm:block pointer-events-none select-none absolute bottom-[2.2%] right-[9%] font-sans text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-600 dark:text-zinc-400 z-20"
+                aria-hidden="true"
+              >
+                SOFTWARE ENGINEER
+              </span>
+            </div>
+
+            {/* =============================================================== */}
+            {/* RIGHT COLUMN: Tagline, Statement Headline, Interests & Education */}
+            {/* =============================================================== */}
+            <div className="min-w-0 lg:self-stretch lg:flex lg:flex-col lg:justify-between lg:py-6 xl:py-8">
+              <div>
+                <div className="font-sans text-[11px] xl:text-xs font-bold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400 mb-3.5">
+                  PYTHON <span className="mx-1.5 text-zinc-300 dark:text-zinc-700">|</span> FULL-STACK{" "}
+                  <span className="mx-1.5 text-zinc-300 dark:text-zinc-700">|</span> AI / GENAI
+                </div>
+
+                <h2 className="font-sans text-[26px] sm:text-[30px] lg:text-[28px] xl:text-[34px] 2xl:text-[38px] font-bold tracking-tight text-zinc-900 dark:text-white leading-[1.16]">
+                  <span className="block">Building software</span>
+                  <span className="block">that makes work</span>
+                  <span className="mt-2 inline-block min-w-[168px] sm:min-w-[196px] rounded-md bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 px-3.5 py-1 leading-tight">
+                    easier.
+                  </span>
+                </h2>
+
+                <p className="mt-5 font-sans text-sm sm:text-[15px] xl:text-base font-normal text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-md">
+                  From business platforms to AI-powered applications, my focus is on practical
+                  solutions, thoughtful design and reliable engineering.
+                </p>
+
+                {/* Areas of Interest */}
+                <div className="mt-6">
+                  <div className="font-sans text-[11px] xl:text-xs font-bold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400">
+                    AREAS OF INTEREST
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2.5 max-w-[380px]">
+                    {interestAreas.map((area) => (
+                      <span
+                        key={area}
+                        className="rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-1.5 font-sans text-xs xl:text-[13px] font-bold text-zinc-900 dark:text-white"
                       >
-                        {renderPillarIcon(pillar.icon)}
-                      </div>
-                      <span className="text-xs font-bold font-mono text-blue-600 dark:text-blue-400">
-                        {pillar.number}
+                        {area}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Hairline Divider + Education Callout */}
+              <div className="mt-7 lg:mt-6 pt-5 border-t border-zinc-200/80 dark:border-zinc-800/80 max-w-md">
+                <div className="font-sans text-[11px] xl:text-xs font-bold uppercase tracking-[0.16em] text-zinc-900 dark:text-zinc-100">
+                  B.E. ELECTRONICS &amp; TELECOMMUNICATION
+                </div>
+                <div className="mt-1 font-sans text-xs xl:text-[13px] font-normal text-zinc-500 dark:text-zinc-400">
+                  Ajeenkya DY Patil School of Engineering · 2024–2028
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* 2. MY JOURNEY HORIZONTAL TIMELINE SECTION                                 */}
+      {/* ========================================================================= */}
+      <section
+        id="journey"
+        aria-label="My Journey"
+        className="relative w-full overflow-clip border-b border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50/70 dark:bg-[#080e18] text-zinc-900 dark:text-white transition-colors duration-200 py-14 sm:py-16 lg:py-20"
+      >
+        <div className="relative z-10 mx-auto w-full max-w-screen-2xl px-4 sm:px-6 lg:px-8 xl:px-12">
+          {/* Header Block */}
+          <Reveal yOffset={14}>
+            <div className="max-w-3xl mb-10 sm:mb-14">
+              <div className="flex items-center gap-3 mb-3">
+                <span className="font-sans text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-zinc-900 dark:text-zinc-200">
+                  MY JOURNEY
+                </span>
+                <span
+                  className="w-16 sm:w-20 h-[1px] bg-zinc-400 dark:bg-zinc-600 inline-block shrink-0"
+                  aria-hidden="true"
+                />
+              </div>
+
+              <h2 className="font-sans text-2xl sm:text-3xl lg:text-[42px] font-bold tracking-tight text-zinc-900 dark:text-white leading-[1.15]">
+                <span>Learning, Building, </span>
+                <span className="inline-block rounded-none bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 px-3 py-0.5 leading-tight">
+                  Growing.
+                </span>
+              </h2>
+
+              <p className="mt-3 font-sans text-xs sm:text-sm font-normal text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+                A journey shaped by education, continuous learning and building practical software.
+              </p>
+            </div>
+          </Reveal>
+
+          {/* Desktop 5-Column Horizontal Timeline & Mobile Vertical Fallback */}
+          <StaggerGroup
+            staggerDelay={0.07}
+            className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-0"
+          >
+            {journeyMilestones.map((item, idx) => {
+              const Icon = item.icon;
+              const isFirst = idx === 0;
+              const isLast = idx === journeyMilestones.length - 1;
+
+              return (
+                <StaggerItem key={item.id} className="relative flex flex-col">
+                  {/* Top Desktop Icon Box + Horizontal Connector Line with Bullseye Node */}
+                  <div className="hidden lg:flex flex-col items-center">
+                    <div className="mb-5 flex h-13 w-13 items-center justify-center rounded-2xl border border-zinc-300/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white transition-transform duration-200 hover:-translate-y-0.5">
+                      <Icon className="h-5 w-5" strokeWidth={1.75} />
+                    </div>
+
+                    <div className="relative flex h-5 w-full items-center justify-center">
+                      {!isFirst && (
+                        <span
+                          className="absolute left-0 right-1/2 top-1/2 h-[1px] -translate-y-1/2 bg-zinc-800 dark:bg-zinc-400"
+                          aria-hidden="true"
+                        />
+                      )}
+                      {!isLast && (
+                        <span
+                          className="absolute left-1/2 right-0 top-1/2 h-[1px] -translate-y-1/2 bg-zinc-800 dark:bg-zinc-400"
+                          aria-hidden="true"
+                        />
+                      )}
+
+                      <span
+                        className="relative z-10 flex h-4 w-4 items-center justify-center rounded-full border border-zinc-900 dark:border-zinc-200 bg-zinc-50 dark:bg-[#080e18]"
+                        aria-hidden="true"
+                      >
+                        <span className="h-1.5 w-1.5 rounded-full bg-zinc-900 dark:bg-white" />
                       </span>
                     </div>
-
-                    {pillar.destinationUrl && (
-                      <Link
-                        href={pillar.destinationUrl}
-                        aria-label={`Learn more about ${pillar.title}`}
-                        className="w-8 h-8 rounded-full bg-zinc-50 dark:bg-zinc-800 flex items-center justify-center text-zinc-400 group-hover:text-blue-600 group-hover:bg-blue-50 dark:group-hover:bg-blue-950 dark:group-hover:text-blue-400 transition-colors"
-                      >
-                        <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                      </Link>
-                    )}
                   </div>
 
-                  {/* Title & Description */}
-                  <h3 className="text-lg font-bold text-zinc-950 dark:text-white tracking-tight mt-2">
-                    {pillar.title}
-                  </h3>
-                  <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-2 font-normal">
-                    {pillar.description}
-                  </p>
-                </div>
-              </div>
-            ))}
+                  {/* Content Body (Subtle Vertical Dividers Between Desktop Columns) */}
+                  <div
+                    className={`mt-0 lg:mt-6 flex-1 lg:px-5 ${!isFirst ? "lg:border-l lg:border-zinc-200/90 dark:lg:border-zinc-800/80" : ""
+                      }`}
+                  >
+                    <div className="rounded-2xl border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-4 lg:rounded-none lg:border-0 lg:bg-transparent lg:dark:bg-transparent lg:p-0">
+                      {/* Mobile Header Icon + Date Pill Row */}
+                      <div className="flex items-center gap-3 lg:block">
+                        <div className="flex lg:hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white">
+                          <Icon className="h-4.5 w-4.5" strokeWidth={1.75} />
+                        </div>
+
+                        <div className="inline-flex items-center justify-center rounded-md bg-zinc-200/75 dark:bg-zinc-800 px-3 py-1 font-sans text-[11px] font-bold text-zinc-800 dark:text-zinc-200 whitespace-nowrap">
+                          {item.period}
+                        </div>
+                      </div>
+
+                      <h3 className="mt-3 font-sans text-base sm:text-lg font-bold text-zinc-900 dark:text-white tracking-tight leading-snug">
+                        {item.title}
+                      </h3>
+
+                      <div className="mt-1.5 font-sans text-xs sm:text-[13px] font-normal text-zinc-700 dark:text-zinc-300 leading-snug">
+                        {item.institution}
+                      </div>
+
+                      <p className="mt-2 font-sans text-xs font-normal text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                        {item.details}
+                      </p>
+                    </div>
+                  </div>
+                </StaggerItem>
+              );
+            })}
+          </StaggerGroup>
         </div>
       </section>
 
       {/* ========================================================================= */}
-      {/* 4. BOTTOM VISUAL / CLOSING STATEMENT CARD                                 */}
+      {/* 3. MY APPROACH SECTION                                                    */}
       {/* ========================================================================= */}
-      {config.closingVisual?.enabled && (
-        <section
-          aria-label="Closing Statement"
-          className="pb-20 sm:pb-24 lg:pb-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
-        >
-          <div className="relative rounded-3xl overflow-hidden border border-zinc-200/90 dark:border-zinc-800 shadow-xl h-64 sm:h-80 md:h-96">
-            {/* Scenic Cinematic Landscape Photograph */}
-            <Image
-              src={
-                config.closingVisual.imageUrl ||
-                "/images/about/about-closing-landscape.jpg"
-              }
-              alt="Developer looking at sunset over mountain horizon"
-              fill
-              sizes="(min-width: 1280px) 1200px, 100vw"
-              className="object-cover object-bottom sm:object-center"
-            />
-
-            {/* Gradient Overlay for Text Legibility */}
-            <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/30 to-transparent dark:from-black/80 dark:via-black/40" />
-
-            {/* Top-Left Handwritten Script Quote */}
-            <div className="absolute top-6 left-6 sm:top-10 sm:left-10 max-w-md pointer-events-none select-none">
-              <div className="w-64 sm:w-80 h-auto drop-shadow-md">
-                <Image
-                  src="/images/about/a-better-tomorrow-learn.svg"
-                  alt={config.closingVisual.quote || "A better tomorrow is built today with what you learn now."}
-                  width={340}
-                  height={140}
-                  className="w-full h-auto filter brightness-110"
+      <section
+        id="approach"
+        aria-label="My Approach"
+        className="relative w-full overflow-clip border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white dark:bg-[#091019] text-zinc-900 dark:text-white transition-colors duration-200 py-14 sm:py-16 lg:py-20"
+      >
+        <div className="relative z-10 mx-auto w-full max-w-screen-2xl px-4 sm:px-6 lg:px-8 xl:px-12">
+          <Reveal yOffset={14}>
+            <div className="max-w-3xl mb-10 sm:mb-12">
+              <div className="flex items-center gap-3 mb-3">
+                <span className="font-sans text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-zinc-900 dark:text-zinc-200">
+                  MY APPROACH
+                </span>
+                <span
+                  className="w-16 sm:w-20 h-[1px] bg-zinc-400 dark:bg-zinc-600 inline-block shrink-0"
+                  aria-hidden="true"
                 />
               </div>
+
+              <h2 className="font-sans text-2xl sm:text-3xl lg:text-[42px] font-bold tracking-tight text-zinc-900 dark:text-white leading-[1.15]">
+                <span>How I Approach </span>
+                <span className="inline-block rounded-none bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 px-3 py-0.5 leading-tight">
+                  Engineering.
+                </span>
+              </h2>
+
+              <p className="mt-3 font-sans text-xs sm:text-sm font-normal text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+                Good software starts with understanding the problem and ends with something useful.
+              </p>
+            </div>
+          </Reveal>
+
+          <StaggerGroup
+            staggerDelay={0.07}
+            className="grid grid-cols-1 md:grid-cols-3 auto-rows-fr gap-5 lg:gap-6"
+          >
+            {approachPrinciples.map((principle) => {
+              const Icon = principle.icon;
+              return (
+                <StaggerItem key={principle.id} className="h-full">
+                  <div className="flex h-full flex-col justify-between rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-zinc-400 dark:hover:border-zinc-600 hover:-translate-y-0.5 p-6 sm:p-7 transition-all duration-200">
+                    <div>
+                      <div className="flex items-center gap-3.5 mb-5">
+                        <div
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-zinc-200/80 dark:border-zinc-700 bg-zinc-100/90 dark:bg-zinc-800 text-zinc-900 dark:text-white"
+                          aria-hidden="true"
+                        >
+                          <Icon className="h-5 w-5" strokeWidth={1.75} />
+                        </div>
+                        <span className="font-sans text-lg sm:text-xl font-bold text-zinc-900 dark:text-white tracking-tight tabular-nums">
+                          {principle.number}
+                        </span>
+                      </div>
+
+                      <h3 className="font-sans text-lg sm:text-xl font-bold text-zinc-900 dark:text-white tracking-tight leading-snug">
+                        {principle.title}
+                      </h3>
+
+                      <p className="mt-2.5 font-sans text-xs sm:text-[13px] font-normal text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                        {principle.description}
+                      </p>
+                    </div>
+
+                    <div
+                      className="mt-6 h-[3px] w-10 rounded-full bg-zinc-900 dark:bg-white"
+                      aria-hidden="true"
+                    />
+                  </div>
+                </StaggerItem>
+              );
+            })}
+          </StaggerGroup>
+        </div>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* 4. AREAS OF INTEREST SECTION                                              */}
+      {/* ========================================================================= */}
+      <section
+        id="interests"
+        aria-label="Areas of Interest"
+        className="relative w-full overflow-clip border-b border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50/70 dark:bg-[#080e18] text-zinc-900 dark:text-white transition-colors duration-200 py-14 sm:py-16 lg:py-20"
+      >
+        <div className="relative z-10 mx-auto w-full max-w-screen-2xl px-4 sm:px-6 lg:px-8 xl:px-12">
+          <Reveal yOffset={14}>
+            <div className="max-w-3xl mb-10 sm:mb-12">
+              <div className="flex items-center gap-3 mb-3">
+                <span className="font-sans text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-zinc-900 dark:text-zinc-200">
+                  AREAS OF INTEREST
+                </span>
+                <span
+                  className="w-16 sm:w-20 h-[1px] bg-zinc-400 dark:bg-zinc-600 inline-block shrink-0"
+                  aria-hidden="true"
+                />
+              </div>
+
+              <h2 className="font-sans text-2xl sm:text-3xl lg:text-[42px] font-bold tracking-tight text-zinc-900 dark:text-white leading-[1.15]">
+                <span>Curious About. </span>
+                <span className="inline-block rounded-none bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 px-3 py-0.5 leading-tight">
+                  Driven to Explore.
+                </span>
+              </h2>
+
+              <p className="mt-3 font-sans text-xs sm:text-sm font-normal text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+                The fields of technology that inspire me to learn, experiment and build meaningful
+                solutions.
+              </p>
+            </div>
+          </Reveal>
+
+          <StaggerGroup
+            staggerDelay={0.055}
+            className="grid grid-cols-1 md:grid-cols-2 auto-rows-fr gap-5 lg:gap-6"
+          >
+            {areasOfInterest.map((item) => {
+              const Icon = item.icon;
+              return (
+                <StaggerItem key={item.id} className="h-full">
+                  <div className="flex h-full items-stretch gap-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-zinc-400 dark:hover:border-zinc-600 hover:-translate-y-0.5 p-5 sm:p-6 transition-all duration-200">
+                    {/* Left Icon Box */}
+                    <div className="flex items-center shrink-0">
+                      <div
+                        className="flex h-16 w-16 items-center justify-center rounded-2xl border border-zinc-200/80 dark:border-zinc-700 bg-zinc-100/90 dark:bg-zinc-800 text-zinc-900 dark:text-white"
+                        aria-hidden="true"
+                      >
+                        <Icon className="h-7 w-7" strokeWidth={1.75} />
+                      </div>
+                    </div>
+
+                    {/* Vertical Hairline Separator */}
+                    <div
+                      className="w-[1px] self-stretch bg-zinc-200/80 dark:bg-zinc-800 shrink-0"
+                      aria-hidden="true"
+                    />
+
+                    {/* Right Title, Description & Bottom Accent Bar */}
+                    <div className="flex-1 min-w-0 flex flex-col justify-between">
+                      <div>
+                        <h3 className="font-sans text-base sm:text-lg font-bold text-zinc-900 dark:text-white tracking-tight leading-snug">
+                          {item.title}
+                        </h3>
+                        <p className="mt-1.5 font-sans text-xs sm:text-[13px] font-normal text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                          {item.description}
+                        </p>
+                      </div>
+
+                      <div
+                        className="mt-4 h-[3px] w-10 rounded-full bg-zinc-900 dark:bg-white"
+                        aria-hidden="true"
+                      />
+                    </div>
+                  </div>
+                </StaggerItem>
+              );
+            })}
+          </StaggerGroup>
+        </div>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* 5. WHAT'S NEXT SECTION ABOVE FOOTER                                       */}
+      {/* ========================================================================= */}
+      <section
+        id="whats-next"
+        aria-label="What's Next"
+        className="relative w-full overflow-clip bg-white dark:bg-[#091019] text-zinc-900 dark:text-white transition-colors duration-200"
+      >
+        <div className="relative z-10 mx-auto w-full max-w-screen-2xl px-4 sm:px-6 lg:px-8 xl:px-12">
+          <div className="grid grid-cols-1 lg:grid-cols-[1.02fr_0.98fr] items-end gap-8 lg:gap-8 xl:gap-12">
+            {/* Left Column: Narrative, Current Interests & Primary Actions */}
+            <Reveal yOffset={16}>
+              <div className="py-14 sm:py-16 lg:py-20">
+                <div className="flex items-center gap-3 mb-3">
+                  <span className="font-sans text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-zinc-900 dark:text-zinc-200">
+                    WHAT&apos;S NEXT
+                  </span>
+                  <span
+                    className="w-16 sm:w-20 h-[1px] bg-zinc-400 dark:bg-zinc-600 inline-block shrink-0"
+                    aria-hidden="true"
+                  />
+                </div>
+
+                <h2 className="font-sans text-2xl sm:text-3xl lg:text-[40px] xl:text-[44px] font-bold tracking-tight text-zinc-900 dark:text-white leading-[1.16]">
+                  <span className="block">Still Learning. Still Building.</span>
+                  <span className="mt-1.5 inline-block rounded-none bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 px-3.5 py-0.5 leading-tight">
+                    Always Moving Forward.
+                  </span>
+                </h2>
+
+                <p className="mt-4 font-sans text-sm sm:text-base font-normal text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-xl">
+                  I&apos;m looking to turn what I&apos;ve learned into meaningful engineering work,
+                  collaborate with great teams and keep building software that solves real problems.
+                </p>
+
+                {/* Current Interests Block between Hairline Dividers */}
+                <div className="my-6 py-5 border-y border-zinc-200/80 dark:border-zinc-800/80 max-w-xl">
+                  <div className="font-sans text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] text-zinc-900 dark:text-zinc-200 mb-3.5">
+                    CURRENTLY INTERESTED IN
+                  </div>
+
+                  <div className="flex flex-wrap gap-2.5">
+                    {whatsNextInterests.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <span
+                          key={item.label}
+                          className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-2 font-sans text-xs sm:text-[13px] font-bold text-zinc-900 dark:text-zinc-100 select-none"
+                        >
+                          <Icon
+                            className="h-4 w-4 shrink-0 text-zinc-700 dark:text-zinc-300"
+                            strokeWidth={1.75}
+                          />
+                          <span>{item.label}</span>
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Primary & Secondary Action Buttons */}
+                <div className="flex flex-wrap items-center gap-3.5">
+                  <Link href="/contact">
+                    <button
+                      type="button"
+                      className="group inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 px-6 text-sm font-bold text-white dark:text-zinc-900 transition-all duration-150 active:scale-[0.98] cursor-pointer whitespace-nowrap"
+                    >
+                      <span>Let&apos;s Connect</span>
+                      <ArrowUpRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </button>
+                  </Link>
+
+                  <a
+                    href="/api/resume/download"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Download Siddharth Varpe's resume PDF"
+                  >
+                    <button
+                      type="button"
+                      className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 px-6 text-sm font-bold text-zinc-900 dark:text-white transition-all duration-150 active:scale-[0.98] cursor-pointer whitespace-nowrap"
+                    >
+                      <Download className="h-4 w-4 text-zinc-700 dark:text-zinc-300" />
+                      <span>Download Resume</span>
+                    </button>
+                  </a>
+                </div>
+              </div>
+            </Reveal>
+
+            {/* Right Column: Summit Explorer Illustration anchored flush above footer */}
+            <div className="relative w-full max-w-[560px] lg:max-w-none mx-auto lg:mx-0 pt-2 lg:pt-6">
+              <ScrollFloat yRange={[8, 0]} className="w-full">
+                <WhatsNextIllustration />
+              </ScrollFloat>
             </div>
           </div>
-        </section>
-      )}
+        </div>
+      </section>
     </div>
   );
 }

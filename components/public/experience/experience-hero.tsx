@@ -40,7 +40,7 @@ export function ExperienceHero({ config, className = "" }: ExperienceHeroProps) 
       {/* Restored Software Engineer Workspace: 60% right, gentle left edge fade    */}
       {/* ========================================================================= */}
       <div className="absolute right-0 top-0 bottom-0 h-full w-[60%] sm:w-[60%] md:w-[60%] lg:w-[58%] xl:w-[56%] pointer-events-none select-none z-0">
-        <div className="relative w-full h-full overflow-hidden [mask-image:linear-gradient(to_right,transparent_0%,black_15%,black_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_15%,black_100%)]">
+        <div className="relative w-full h-full overflow-hidden">
           <Image
             src="/images/experience/software-engineer-workspace.jpg"
             alt="Full-Stack software engineering workstation with code editor on laptop screen"
@@ -49,12 +49,6 @@ export function ExperienceHero({ config, className = "" }: ExperienceHeroProps) 
             quality={95}
             sizes="(max-width: 768px) 60vw, 55vw"
             className="object-cover object-center"
-          />
-
-          {/* Left edge gradient fade: bridges the solid background with the clear image */}
-          <div
-            className="absolute inset-y-0 left-0 w-12 sm:w-20 md:w-28 bg-gradient-to-r from-white via-white/80 to-transparent dark:from-[#08101a] dark:via-[#08101a]/80 to-transparent pointer-events-none"
-            aria-hidden="true"
           />
         </div>
 
@@ -99,7 +93,7 @@ export function ExperienceHero({ config, className = "" }: ExperienceHeroProps) 
           <h1 className="text-xl sm:text-3xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.12]">
             {titleParts[0]}{" "}
             {titleParts[1] ? (
-              <span className="bg-gradient-to-r from-blue-600 via-blue-500 to-indigo-600 dark:from-blue-400 dark:via-blue-300 dark:to-indigo-400 bg-clip-text text-transparent block sm:inline">
+              <span className="text-blue-600 dark:text-blue-400 block sm:inline">
                 {titleParts[1]}
               </span>
             ) : null}

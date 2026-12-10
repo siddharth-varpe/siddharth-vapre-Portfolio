@@ -39,7 +39,7 @@ export function ExperienceTimeline({
       {/* 1. Header with View Controls: [Timeline] [Roles] [Impact] */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-900/60 flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 text-blue-600 dark:text-blue-400 border border-slate-200 dark:border-zinc-700 flex items-center justify-center shrink-0">
             <Briefcase className="w-4 h-4" />
           </div>
           <span className="font-mono text-xs sm:text-sm font-bold tracking-wider text-blue-600 dark:text-blue-400 uppercase">

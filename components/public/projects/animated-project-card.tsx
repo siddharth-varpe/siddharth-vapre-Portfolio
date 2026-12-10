@@ -84,14 +84,14 @@ export function AnimatedProjectCard({
 
         {/* Floating Leaf Badge for Agriculture / ByFarm on top-left */}
         {isByFarm && (
-          <div className="absolute top-2.5 left-2.5 z-20 w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-green-200 dark:border-green-800/80 shadow-md backdrop-blur-md flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+          <div className="absolute top-2.5 left-2.5 z-20 w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-blue-200 dark:border-blue-800/80 shadow-md backdrop-blur-md flex items-center justify-center text-blue-600 dark:text-blue-400">
             <Leaf className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </div>
         )}
 
         {/* Floating Health/Pulse Badge for SwasthyaID on top-right */}
         {isSwasthya && (
-          <div className="absolute top-2.5 right-2.5 z-20 w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-purple-200 dark:border-purple-800/80 shadow-md backdrop-blur-md flex items-center justify-center text-purple-600 dark:text-purple-400">
+          <div className="absolute top-2.5 right-2.5 z-20 w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-sky-200 dark:border-sky-800/80 shadow-md backdrop-blur-md flex items-center justify-center text-sky-600 dark:text-sky-400">
             <Activity className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </div>
         )}

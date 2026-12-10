@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Caveat } from "next/font/google";
+import { Archivo } from "next/font/google";
 import "./globals.css";
 import { SITE_CONFIG, SITE_URL, generatePersonJsonLd, generateWebSiteJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -14,19 +14,12 @@ export const viewport: Viewport = {
   ],
 };
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const helveticaFallback = Archivo({
+  variable: "--font-helvetica-fallback",
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const caveat = Caveat({
-  variable: "--font-caveat",
-  subsets: ["latin"],
+  weight: ["100", "400", "700"],
+  style: ["normal", "italic"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -45,7 +38,7 @@ export const metadata: Metadata = {
     "React",
     "TypeScript",
     "PostgreSQL",
-    "Supabase",
+    "Neon",
     "Python",
     "FastAPI",
     "Node.js",
@@ -116,7 +109,7 @@ export default function RootLayout({
   const websiteSchema = generateWebSiteJsonLd();
 
   return (
-    <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} ${caveat.variable}`}>
+    <html lang="en" suppressHydrationWarning className={helveticaFallback.variable}>
       <head>
         <script
           dangerouslySetInnerHTML={{

@@ -36,15 +36,10 @@ import crypto from "node:crypto";
 
 /**
  * =============================================================================
- * [SUPABASE POSTGRESQL MIGRATION POINT]
+ * [PORTFOLIO SEED & FALLBACK STORE — NEON POSTGRESQL ARCHITECTURE]
  * =============================================================================
- * MongoDB Atlas has been completely removed from this project.
- *
- * This memory store serves as the unified domain state provider initialized with
- * 100% authentic portfolio seed data (zero data loss, no mock data).
- *
- * In the upcoming phase, this module will be replaced with Supabase PostgreSQL client
- * queries and migrations against real PostgreSQL tables.
+ * Initializes domain fallback state from `data/portfolio-seed-data.json` for
+ * offline tests and first-boot defaults before Neon PostgreSQL responds.
  * =============================================================================
  */
 

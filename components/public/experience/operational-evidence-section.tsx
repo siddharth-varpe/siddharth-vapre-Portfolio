@@ -43,14 +43,14 @@ function resolveEvidenceIcon(iconName: string, className = "w-5 h-5") {
 // Icon container styling colors for the four evidence pillars
 const ICON_STYLES: Record<string, { bg: string; text: string; border: string }> = {
   users: {
-    bg: "bg-blue-50 dark:bg-blue-950/60",
+    bg: "bg-slate-100 dark:bg-zinc-800",
     text: "text-blue-600 dark:text-blue-400",
-    border: "border-blue-100 dark:border-blue-900/60",
+    border: "border-slate-200 dark:border-zinc-700",
   },
   database: {
-    bg: "bg-emerald-50 dark:bg-emerald-950/60",
-    text: "text-emerald-600 dark:text-emerald-400",
-    border: "border-emerald-100 dark:border-emerald-900/60",
+    bg: "bg-slate-100 dark:bg-zinc-800",
+    text: "text-sky-600 dark:text-sky-400",
+    border: "border-slate-200 dark:border-zinc-700",
   },
   zap: {
     bg: "bg-amber-50 dark:bg-amber-950/60",
@@ -58,9 +58,9 @@ const ICON_STYLES: Record<string, { bg: string; text: string; border: string }> 
     border: "border-amber-100 dark:border-amber-900/60",
   },
   clock: {
-    bg: "bg-purple-50 dark:bg-purple-950/60",
-    text: "text-purple-600 dark:text-purple-400",
-    border: "border-purple-100 dark:border-purple-900/60",
+    bg: "bg-slate-100 dark:bg-zinc-800/80",
+    text: "text-slate-600 dark:text-slate-300",
+    border: "border-slate-200 dark:border-zinc-700/60",
   },
 };
 
@@ -80,12 +80,12 @@ export function OperationalEvidenceSection({
   return (
     <section
       aria-label="Operational Evidence & Business Outcomes"
-      className={`relative rounded-3xl bg-white dark:bg-[#0D1527] border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 ${className}`}
+      className={`relative rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 p-5 sm:p-6 ${className}`}
     >
       {/* Header Row */}
-      <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100 dark:border-slate-800/80">
+      <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100 dark:border-zinc-800">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-900/60 flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 text-blue-600 dark:text-blue-400 border border-slate-200 dark:border-zinc-700 flex items-center justify-center shrink-0">
             <BarChart3 className="w-4 h-4" />
           </div>
           <span className="font-mono text-xs sm:text-sm font-bold tracking-wider text-blue-600 dark:text-blue-400 uppercase">

@@ -181,7 +181,7 @@ export function CertificationsManager({
     setModalOpen(true);
   };
 
-  // Handle Certificate Image Upload to Supabase Storage
+  // Handle Certificate Image Upload to media storage
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -573,7 +573,7 @@ export function CertificationsManager({
                           {/* Verification Status */}
                           <td className="px-4 py-3.5">
                             {item.credentialId || item.credentialUrl || item.verificationUrl ? (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                              <span className="inline-flex items-center gap-1 text-[10px] font-mono text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-full border border-blue-500/20">
                                 <CheckCircle2 className="w-2.5 h-2.5" />
                                 <span>Verified</span>
                               </span>
@@ -587,7 +587,7 @@ export function CertificationsManager({
                             <span
                               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono ${
                                 item.status === "published"
-                                  ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                                  ? "bg-blue-500/10 text-blue-400 border border-blue-500/20"
                                   : item.status === "draft"
                                   ? "bg-amber-500/10 text-amber-400 border border-amber-500/20"
                                   : "bg-zinc-800 text-zinc-400"
@@ -626,7 +626,7 @@ export function CertificationsManager({
                               {item.status === "published" ? (
                                 <Clock className="w-3.5 h-3.5" />
                               ) : (
-                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                                <CheckCircle2 className="w-3.5 h-3.5 text-blue-400" />
                               )}
                             </button>
                             <button
@@ -849,7 +849,7 @@ export function CertificationsManager({
 
               {/* Metric 3 */}
               <div className="p-3 bg-zinc-950 rounded-lg border border-zinc-800 space-y-2">
-                <div className="text-[11px] font-mono text-emerald-400 font-semibold">
+                <div className="text-[11px] font-mono text-blue-400 font-semibold">
                   Metric 3: Verified ({liveMetrics.verifiedPercentage}%)
                 </div>
                 <input
@@ -1025,7 +1025,7 @@ export function CertificationsManager({
               Live preview rendered with the actual public{" "}
               <code className="text-blue-400">VerifiedDistinctionsSection</code> component:
             </span>
-            <span className="font-mono text-emerald-400">Active Published Cards: {publishedCerts.slice(0, 2).length}/2</span>
+            <span className="font-mono text-blue-400">Active Published Cards: {publishedCerts.slice(0, 2).length}/2</span>
           </div>
 
           <div className="p-4 sm:p-8 rounded-2xl border border-zinc-800 bg-zinc-950">
@@ -1219,8 +1219,8 @@ export function CertificationsManager({
 
               {/* SECTION C: CERTIFICATE / CREDENTIAL IMAGE */}
               <div className="p-4 rounded-xl bg-zinc-950 border border-zinc-800 space-y-3">
-                <div className="text-xs font-mono font-bold text-emerald-400 uppercase tracking-wider">
-                  C. Certificate / Credential Media (Supabase Storage)
+                <div className="text-xs font-mono font-bold text-blue-400 uppercase tracking-wider">
+                  C. Certificate / Credential Media Storage
                 </div>
 
                 <div className="flex items-center gap-4">
@@ -1274,7 +1274,7 @@ export function CertificationsManager({
                       )}
                     </div>
                     <p className="text-[11px] text-zinc-400">
-                      Upload certificate PNG/JPG/WebP/PDF to Supabase Storage (max 5MB).
+                      Upload certificate PNG/JPG/WebP/PDF to media storage (max 5MB).
                     </p>
                   </div>
                 </div>
@@ -1282,7 +1282,7 @@ export function CertificationsManager({
 
               {/* SECTION D: CONTROLLED TAGS */}
               <div className="p-4 rounded-xl bg-zinc-950 border border-zinc-800 space-y-3">
-                <div className="text-xs font-mono font-bold text-purple-400 uppercase tracking-wider">
+                <div className="text-xs font-mono font-bold text-sky-400 uppercase tracking-wider">
                   D. Card Tags
                 </div>
 

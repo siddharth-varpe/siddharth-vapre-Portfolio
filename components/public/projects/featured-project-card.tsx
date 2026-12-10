@@ -24,44 +24,44 @@ interface TechStyle {
 
 const TECH_STYLES: Record<string, TechStyle> = {
   react: {
-    lightBg: "bg-[#F0F9FF]",
-    darkBg: "dark:bg-sky-950/40",
-    border: "border-[#BAE6FD]",
-    darkBorder: "dark:border-sky-800/40",
-    textColor: "text-[#0284C7]",
+    lightBg: "bg-slate-50",
+    darkBg: "dark:bg-zinc-800",
+    border: "border-slate-200",
+    darkBorder: "dark:border-zinc-700",
+    textColor: "text-blue-600",
     darkTextColor: "dark:text-sky-300",
   },
   typescript: {
-    lightBg: "bg-[#EFF6FF]",
-    darkBg: "dark:bg-blue-950/40",
-    border: "border-[#BFDBFE]",
-    darkBorder: "dark:border-blue-800/40",
-    textColor: "text-[#2563EB]",
+    lightBg: "bg-slate-50",
+    darkBg: "dark:bg-zinc-800",
+    border: "border-slate-200",
+    darkBorder: "dark:border-zinc-700",
+    textColor: "text-blue-600",
     darkTextColor: "dark:text-blue-300",
   },
   supabase: {
-    lightBg: "bg-[#F0FDF4]",
-    darkBg: "dark:bg-emerald-950/40",
-    border: "border-[#BBF7D0]",
-    darkBorder: "dark:border-emerald-800/40",
-    textColor: "text-[#16A34A]",
-    darkTextColor: "dark:text-emerald-300",
+    lightBg: "bg-slate-50",
+    darkBg: "dark:bg-zinc-800",
+    border: "border-slate-200",
+    darkBorder: "dark:border-zinc-700",
+    textColor: "text-sky-700",
+    darkTextColor: "dark:text-sky-300",
   },
   "gemini api": {
-    lightBg: "bg-[#FAF5FF]",
-    darkBg: "dark:bg-purple-950/40",
-    border: "border-[#E9D5FF]",
-    darkBorder: "dark:border-purple-800/40",
-    textColor: "text-[#9333EA]",
-    darkTextColor: "dark:text-purple-300",
+    lightBg: "bg-slate-50",
+    darkBg: "dark:bg-zinc-800",
+    border: "border-slate-200",
+    darkBorder: "dark:border-zinc-700",
+    textColor: "text-blue-700",
+    darkTextColor: "dark:text-blue-300",
   },
   gemini: {
-    lightBg: "bg-[#FAF5FF]",
-    darkBg: "dark:bg-purple-950/40",
-    border: "border-[#E9D5FF]",
-    darkBorder: "dark:border-purple-800/40",
-    textColor: "text-[#9333EA]",
-    darkTextColor: "dark:text-purple-300",
+    lightBg: "bg-slate-50",
+    darkBg: "dark:bg-zinc-800",
+    border: "border-slate-200",
+    darkBorder: "dark:border-zinc-700",
+    textColor: "text-blue-700",
+    darkTextColor: "dark:text-blue-300",
   },
   "mistral ocr": {
     lightBg: "bg-[#FFF7ED]",
@@ -147,7 +147,7 @@ export function FeaturedProjectCard({ project, className = "" }: FeaturedProject
       {/* Main Featured Card Container */}
       <article
         ref={containerRef}
-        className="relative w-full rounded-3xl p-6 sm:p-8 lg:p-10 pt-8 sm:pt-9 transition-all shadow-[0_4px_24px_-4px_rgba(59,130,246,0.08)] dark:shadow-[0_4px_24px_-4px_rgba(59,130,246,0.15)]"
+        className="relative w-full rounded-3xl p-6 sm:p-8 lg:p-10 pt-8 sm:pt-9 transition-all"
       >
         {/* SVG Stepped Notched Border & Fill */}
         {dims.w > 0 ? (

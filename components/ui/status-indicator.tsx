@@ -64,7 +64,7 @@ export function StatusIndicator({
     info: {
       dotColor: "bg-accent",
       defaultLabel: "Info",
-      badgeClasses: "text-accent border-accent/30 bg-accent/10",
+      badgeClasses: "text-accent border-border bg-surface",
     },
   };
 

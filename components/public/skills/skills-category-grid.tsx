@@ -70,16 +70,16 @@ export function SkillsCategoryGrid({
           // Category accent color scheme
           const accentColorSchemes = [
             {
-              iconBox: "bg-blue-50 dark:bg-blue-950/60 border-blue-200/80 dark:border-blue-800/40 text-blue-600 dark:text-blue-400",
+              iconBox: "bg-slate-100 dark:bg-zinc-800 border-slate-200 dark:border-zinc-700 text-blue-600 dark:text-blue-400",
               badge: "hover:border-blue-400 dark:hover:border-blue-500",
             },
             {
-              iconBox: "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200/80 dark:border-emerald-800/40 text-emerald-600 dark:text-emerald-400",
-              badge: "hover:border-emerald-400 dark:hover:border-emerald-500",
+              iconBox: "bg-slate-100 dark:bg-zinc-800 border-slate-200 dark:border-zinc-700 text-sky-600 dark:text-sky-400",
+              badge: "hover:border-sky-400 dark:hover:border-sky-500",
             },
             {
-              iconBox: "bg-purple-50 dark:bg-purple-950/60 border-purple-200/80 dark:border-purple-800/40 text-purple-600 dark:text-purple-400",
-              badge: "hover:border-purple-400 dark:hover:border-purple-500",
+              iconBox: "bg-slate-100 dark:bg-zinc-800/80 border-slate-200/80 dark:border-zinc-700/60 text-slate-700 dark:text-slate-300",
+              badge: "hover:border-slate-400 dark:hover:border-zinc-500",
             },
             {
               iconBox: "bg-amber-50 dark:bg-amber-950/60 border-amber-200/80 dark:border-amber-800/40 text-amber-600 dark:text-amber-400",
@@ -91,7 +91,7 @@ export function SkillsCategoryGrid({
           return (
             <div
               key={cat.id || cat.name}
-              className="p-5 lg:p-6 rounded-3xl bg-surface/90 dark:bg-surface/50 border border-blue-100/80 dark:border-zinc-800 shadow-[0_4px_24px_rgba(30,58,138,0.04)] dark:shadow-none flex flex-col justify-between group hover:border-blue-300 dark:hover:border-blue-600 transition-all duration-300"
+              className="p-5 lg:p-6 rounded-3xl bg-surface/90 dark:bg-surface/50 border border-blue-100/80 dark:border-zinc-800 flex flex-col justify-between group hover:border-blue-300 dark:hover:border-blue-600 transition-all duration-300"
             >
               {/* Category Card Header */}
               <div>
@@ -173,9 +173,9 @@ export function SkillsCategoryGrid({
             FolderCode;
 
           const accentStyles = [
-            "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 border-blue-200/80 dark:border-blue-800/40",
-            "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200/80 dark:border-emerald-800/40",
-            "text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 border-purple-200/80 dark:border-purple-800/40",
+            "text-blue-600 dark:text-blue-400 bg-slate-100 dark:bg-zinc-800 border-slate-200 dark:border-zinc-700",
+            "text-sky-600 dark:text-sky-400 bg-slate-100 dark:bg-zinc-800 border-slate-200 dark:border-zinc-700",
+            "text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-zinc-800/80 border-slate-200/80 dark:border-zinc-700/60",
             "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 border-amber-200/80 dark:border-amber-800/40",
           ];
           const style = accentStyles[catIdx % accentStyles.length];

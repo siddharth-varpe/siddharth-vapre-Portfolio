@@ -1,23 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none">
-  <defs>
-    <linearGradient id="sigGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#1e293b" />
-      <stop offset="100%" stop-color="#334155" />
-    </linearGradient>
-  </defs>
   <style>
     .sig-text {
-      font-family: 'Caveat', 'Brush Script MT', 'Segoe Script', cursive;
-      font-size: 54px;
-      font-weight: 700;
-      fill: url(#sigGradient);
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 50px;
+      font-weight: 100;
+      fill: #1e293b;
       letter-spacing: 1px;
     }
     .sig-last {
-      font-family: 'Caveat', 'Brush Script MT', 'Segoe Script', cursive;
-      font-size: 64px;
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 60px;
       font-weight: 700;
-      fill: url(#sigGradient);
+      fill: #1e293b;
       letter-spacing: 2px;
     }
   </style>

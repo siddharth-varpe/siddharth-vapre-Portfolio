@@ -64,9 +64,9 @@ export default async function AdminDashboardPage() {
           <div className="flex items-center gap-2 text-xs font-mono text-zinc-500 mb-1">
             <span>ADMINISTRATIVE OVERVIEW</span>
             <span>•</span>
-            <span className="text-emerald-400 flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              SUPABASE POSTGRESQL ACTIVE
+            <span className="text-blue-400 flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
+              NEON POSTGRESQL ACTIVE
             </span>
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-white">
@@ -109,7 +109,7 @@ export default async function AdminDashboardPage() {
           <div className="mt-4">
             <div className="text-3xl font-bold text-white font-mono">{stats.counts.projectsTotal}</div>
             <div className="mt-2 flex items-center gap-2 text-xs text-zinc-400">
-              <span className="text-emerald-400 font-medium">{stats.counts.projectsPublished} published</span>
+              <span className="text-blue-400 font-medium">{stats.counts.projectsPublished} published</span>
               <span>•</span>
               <span className="text-amber-400 font-medium">{stats.counts.projectsDraft} draft</span>
               <span>•</span>
@@ -129,7 +129,7 @@ export default async function AdminDashboardPage() {
         <div className="p-5 rounded-xl bg-zinc-900/60 border border-zinc-800 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs font-mono uppercase tracking-wider text-zinc-500">Skills &amp; Exp</span>
-            <div className="p-2 rounded-lg bg-purple-500/10 text-purple-400">
+            <div className="p-2 rounded-lg bg-sky-500/10 text-sky-400">
               <Wrench className="w-4 h-4" />
             </div>
           </div>
@@ -145,7 +145,7 @@ export default async function AdminDashboardPage() {
           </div>
           <Link
             href="/admin/skills"
-            className="mt-4 pt-3 border-t border-zinc-800/80 flex items-center justify-between text-xs text-purple-400 hover:text-purple-300 transition-colors"
+            className="mt-4 pt-3 border-t border-zinc-800/80 flex items-center justify-between text-xs text-sky-400 hover:text-sky-300 transition-colors"
           >
             <span>Manage competencies</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -183,21 +183,21 @@ export default async function AdminDashboardPage() {
         <div className="p-5 rounded-xl bg-zinc-900/60 border border-zinc-800 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs font-mono uppercase tracking-wider text-zinc-500">Inquiries</span>
-            <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
+            <div className="p-2 rounded-lg bg-blue-500/10 text-blue-400">
               <Mail className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-4">
             <div className="text-3xl font-bold text-white font-mono">{stats.counts.messagesTotal}</div>
             <div className="mt-2 flex items-center gap-2 text-xs text-zinc-400">
-              <span className="text-emerald-400 font-semibold">{stats.counts.messagesUnread} unread</span>
+              <span className="text-blue-400 font-semibold">{stats.counts.messagesUnread} unread</span>
               <span>•</span>
               <span>PostgreSQL permanent store</span>
             </div>
           </div>
           <Link
             href="/admin/messages"
-            className="mt-4 pt-3 border-t border-zinc-800/80 flex items-center justify-between text-xs text-emerald-400 hover:text-emerald-300 transition-colors"
+            className="mt-4 pt-3 border-t border-zinc-800/80 flex items-center justify-between text-xs text-blue-400 hover:text-blue-300 transition-colors"
           >
             <span>Open inbox</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -261,7 +261,7 @@ export default async function AdminDashboardPage() {
                   className="flex items-start justify-between gap-3 text-xs py-2 border-b border-zinc-800/40 last:border-0"
                 >
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-blue-400 shrink-0" />
                     <div>
                       <span className="font-mono text-zinc-200">{act.event}</span>
                       <span className="text-zinc-500 ml-1.5 font-mono text-[10px]">by {act.actor}</span>

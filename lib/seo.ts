@@ -23,7 +23,7 @@ export const SITE_CONFIG = {
     "Python",
     "FastAPI",
     "PostgreSQL",
-    "Supabase",
+    "Neon",
     "Node.js",
     "Distributed Systems",
     "AI-Assisted Engineering",
